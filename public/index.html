@@ -307,8 +307,8 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 </div>
 
 <!-- ================== SCREEN CREATE ROOM ================== -->
-<div id="" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:20px; justify-content:center; overflow-y:auto;">
-  <h1>➕ ساخت اتاق اختصاصی</h1>
+<div id="screen-create" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:20px; justify-content:center; overflow-y:auto;">
+  <h1>➕ اتاق اختصاصی</h1>
   <p>تعداد دست:</p>
   <div style="display: flex; gap: 10px; width: 100%; margin-bottom: 20px;">
     <button class="btn btn-secondary active" id="btnTarget3" onclick="selectTarget(3)">۳ امتیازی</button>
@@ -322,9 +322,10 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
     <button class="btn btn-secondary" id="btnFee5000" onclick="selectFee(5000)">۵۰۰۰</button>
     <button class="btn btn-secondary" id="btnFee10000" onclick="selectFee(10000)">۱۰۰۰۰</button>
   </div>
-    <button class="btn btn-random" onclick="createRoom()">ساخت اتاق</button>
-  <button class="btn btn-secondary" onclick="showScreen('screen-join')" style="margin-bottom: 12px;">🔑 ورود با کد اتاق</button>
-  <button class="btn btn-secondary" onclick="showScreen('screen-home')">بازگشت</button>
+  <button class="btn btn-random" onclick="createRoom()">➕ ساخت اتاق جدید</button>
+  <div style="width: 100%; text-align: center; color: #888; margin: 8px 0; font-size: 12px;">یا اگر کد دارید:</div>
+  <button class="btn btn-online" onclick="showScreen('screen-join')">🔑 ورود با کد اتاق</button>
+  <button class="btn btn-secondary" onclick="showScreen('screen-home')" style="margin-top: 12px;">بازگشت</button>
 </div>
 
 <!-- ================== SCREEN RANKING ================== -->
@@ -384,7 +385,7 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
   <p>کد ۶ رقمی دریافتی را وارد کنید:</p>
   <input type="text" id="joinCode" placeholder="کد ۶ رقمی" maxlength="6" inputmode="numeric" style="width: 100%; padding: 14px; font-size: 18px; text-align: center; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; margin-bottom: 12px; letter-spacing: 2px; font-weight: bold; outline: none;">
   <button class="btn btn-online" onclick="joinRoom()">ورود به بازی</button>
-  <button class="btn btn-secondary" onclick="showScreen('screen-home')">بازگشت</button>
+  <button class="btn btn-secondary" onclick="showScreen('screen-create')">بازگشت</button>
 </div>
 
 <!-- ================== SCREEN WAIT ================== -->
