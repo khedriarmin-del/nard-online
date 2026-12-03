@@ -262,7 +262,6 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
         </span>
         <span class="play-arrow">▶</span>
       </button>
-      <button class="btn btn-secondary" onclick="showScreen('screen-join')" style="margin-top: -4px; font-size: 13px; padding: 10px;">🔑 ورود با کد اتاق</button>
     </div>
 
     <div class="side-icons">
@@ -308,7 +307,7 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 </div>
 
 <!-- ================== SCREEN CREATE ROOM ================== -->
-<div id="screen-create" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:20px; justify-content:center; overflow-y:auto;">
+<div id="" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:20px; justify-content:center; overflow-y:auto;">
   <h1>➕ ساخت اتاق اختصاصی</h1>
   <p>تعداد دست:</p>
   <div style="display: flex; gap: 10px; width: 100%; margin-bottom: 20px;">
@@ -323,7 +322,8 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
     <button class="btn btn-secondary" id="btnFee5000" onclick="selectFee(5000)">۵۰۰۰</button>
     <button class="btn btn-secondary" id="btnFee10000" onclick="selectFee(10000)">۱۰۰۰۰</button>
   </div>
-  <button class="btn btn-random" onclick="createRoom()">ساخت اتاق</button>
+    <button class="btn btn-random" onclick="createRoom()">ساخت اتاق</button>
+  <button class="btn btn-secondary" onclick="showScreen('screen-join')" style="margin-bottom: 12px;">🔑 ورود با کد اتاق</button>
   <button class="btn btn-secondary" onclick="showScreen('screen-home')">بازگشت</button>
 </div>
 
@@ -485,7 +485,8 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
     <div id="overlayIcon" style="font-size:56px;"></div>
     <h2 id="overlayTitle"></h2>
     <p id="overlayMessage"></p>
-    <button class="btn" id="overlayBtn" onclick="leaveRoom()">بازگشت به منو</button>
+        <button class="btn" id="overlayPrimaryBtn"></button>
+    <button class="btn btn-secondary" id="overlaySecondaryBtn" onclick="leaveRoom()">🏠 بازگشت به خانه</button>
   </div>
 </div>
 
@@ -1219,24 +1220,30 @@ function showOverlay(isMatchOver, winner, points, gamesWon) {
   }
   
   document.getElementById('overlayMessage').innerHTML = msg;
-  const btn = document.getElementById('overlayBtn');
+  
+  const primaryBtn = document.getElementById('overlayPrimaryBtn');
+  const secondaryBtn = document.getElementById('overlaySecondaryBtn');
   
   if (isMatchOver) {
-      btn.style.display = 'block';
+      primaryBtn.style.display = 'block';
+      secondaryBtn.style.display = 'block';
+      
       if (isBotMode) {
-          btn.textContent = '🎲 بازی مجدد با کامپیوتر';
-          btn.onclick = () => {
+          primaryBtn.textContent = '🎲 بازی مجدد با کامپیوتر';
+          primaryBtn.onclick = () => {
               document.getElementById('overlay').style.display = 'none';
-              startBotGame(botDifficulty);
+              startBotGame(botDifficulty, true); 
           };
       } else {
-          btn.textContent = 'بازگشت به منو';
-          btn.onclick = leaveRoom;
+          primaryBtn.textContent = '🎲 بازی جدید آنلاین';
+          primaryBtn.onclick = leaveRoom; 
       }
   } else {
-      btn.style.display = 'none';
-      setTimeout(() => { document.getElementById('overlay').style.display = 'none'; btn.style.display = 'block'; }, 2500);
+      primaryBtn.style.display = 'none';
+      secondaryBtn.style.display = 'none';
+      setTimeout(() => { document.getElementById('overlay').style.display = 'none'; }, 2500);
   }
+  
   document.getElementById('overlay').style.display = 'flex';
 }
 
