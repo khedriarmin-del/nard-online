@@ -1010,14 +1010,16 @@ function updateDiceDisplay() { setDiceFace(document.getElementById('dice1'), dic
 // ================== فشرده‌سازی مهره‌ها ==================
 function updatePointMargins(container) {
     if (!container) return;
+    // اگر میله وسط بود، هیچ کاری نکن تا مهره‌ها با CSS مرتب بچینند
+    if (container.id === 'topBar' || container.id === 'bottomBar') return;
+    
     const checkers = container.querySelectorAll('.checker');
     const total = checkers.length;
     if (total === 0) return;
 
-    const isBar = container.classList.contains('center-bar');
-    const standardGap = isBar ? 3 : 2;
+    const standardGap = 2;
     const itemHeight = 22; 
-    const maxVisible = 5; // ارتفاع مرجع (۵ مهره)
+    const maxVisible = 5; 
     const maxHeight = maxVisible * itemHeight + (maxVisible - 1) * standardGap;
 
     if (total <= maxVisible) {
