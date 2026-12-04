@@ -1521,6 +1521,10 @@ if ('serviceWorker' in navigator) {
     }).catch(err => console.log('SW registration failed:', err));
   });
 }
+const boardImageTest = new Image();
+boardImageTest.onload = () => { document.getElementById('gameBoard').classList.add('has-image'); };
+boardImageTest.onerror = () => { console.warn('⚠️ عکس تخته پیدا نشد.'); };
+boardImageTest.src = '/board.jpg';
 </script>
 </body>
 </html>
