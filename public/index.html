@@ -175,13 +175,15 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 }
 
 .center-bar .checker {
-    transform: rotate(90deg);
-    margin: 0 !important;
-    border: 2px solid #ffd93d !important; /* یک حاشیه طلایی موقت تا کاملاً مشخص باشه */
-    box-shadow: 0 0 10px rgba(0,0,0,1);
+    width: 12px !important; /* باریک شدن عرض مهره */
+    height: 22px !important; /* حفظ ارتفاع */
+    border-radius: 6px !important; /* تبدیل دایره به بیضی */
+    transform: none; /* حذف چرخش چون دیگر نیازی نیست */
+    margin: 2px 0 !important; 
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.9);
     flex-shrink: 0;
-    position: relative;
-    z-index: 101; /* مهره‌ها روی میله وسط */
+    z-index: 101;
 }
   controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .dice-area { display: flex; gap: 22px; }
