@@ -936,7 +936,7 @@ function canMoveTo(toPoint) {
   return el.querySelectorAll("." + opp).length < 2;
 }
 function allCheckersInHome() {
-  const own = document.querySelectorAll(".checker." + currentTurn);
+  const own = document.querySelectorAll(".checker." + currentTurn + ":not(.borne-off)");
   for (const c of own) {
     const p = c.parentElement;
     if (p.id === "topBar" || p.id === "bottomBar") return false;
@@ -980,7 +980,7 @@ function hasAnyLegalMove() {
     for (const die of diceValues) { const to = currentTurn === "white" ? (25 - die) : die; if (canMoveTo(to)) return true; }
     return false;
   }
-  const own = document.querySelectorAll(".checker." + currentTurn);
+  const own = document.querySelectorAll(".checker." + currentTurn + ":not(.borne-off)");
   for (const c of own) {
     const p = c.parentElement;
     if (p.id === "topBar" || p.id === "bottomBar") continue;
@@ -1181,7 +1181,7 @@ function tryBearOff(checker) {
   if (die === null) { showMessage("با تاس‌های فعلی نمی‌تونی این مهره رو بیرون بندازی."); return; }
   
   // 👈 تغییر: مهره به جای حذف، به میله وسط می‌رود
-  const bar = document.getElementById(currentTurn === "white" ? "topBar" : "bottomBar");
+ const bar = document.getElementById(currentTurn === "white" ? "bottomBar" : "topBar");
   checker.classList.add("borne-off");
   checker.classList.remove("selected", "can-bear-off");
   bar.appendChild(checker);
@@ -1421,14 +1421,13 @@ function aiMakeMove() {
 function aiExecuteMove(move) {
   if (gameOver) return;
   let fromEl = null;
-   if (move.type === "bearoff") {
+    if (move.type === "bearoff") {
     const fromEl = document.querySelector('.point[data-point="' + move.from + '"]');
     if (!fromEl) return;
     const checker = fromEl.querySelector(".black");
     if (!checker) return;
     
-    // 👈 تغییر: مهره کامپیوتر هم به میله وسط می‌رود
-    const bar = document.getElementById("bottomBar");
+    const bar = document.getElementById("topBar"); // 👈 مشکی‌ها به بالای میله
     checker.classList.add("borne-off");
     bar.appendChild(checker);
     playSound('bearoff');
