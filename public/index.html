@@ -177,7 +177,7 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 
 .center-bar .checker {
     width: 12px !important;
-    height: 16px !important; /* 👈 کاهش ارتفاع برای جا شدن بیشتر */
+    height: 14px !important; /* کاهش ارتفاع برای محاسبات دقیق‌تر */
     border-radius: 50% !important; 
     transform: rotate(90deg);
     margin-left: 0 !important;
@@ -196,7 +196,12 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
     height: 12px !important; /* مهره‌های خارج شده کوچک‌ترند */
 }
   controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
-.dice-area { display: flex; gap: 22px; }
+.dice-area { 
+    display: flex; 
+    gap: 22px; 
+    justify-content: center; /* 👈 وسط چین کردن تاس‌ها */
+    width: 100%; 
+}
 .dice { width: 54px; height: 54px; background: var(--dice-bg); border-radius: 12px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; gap: 3px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 2px solid var(--dice-border); transition: transform 0.1s; background-size: cover;}
 .dice.rolling { animation: diceShake 0.1s infinite alternate; }
 @keyframes diceShake { from { transform: rotate(-5deg) scale(1.05); } to { transform: rotate(5deg) scale(1.05); } }
@@ -1081,22 +1086,22 @@ function updateBarCheckers(bar) {
     const total = checkers.length;
     if (total === 0) return;
 
-    // حداکثر ارتفاع مجاز (کمی کمتر از نصف تخته)
-    const maxHeight = 135; 
-    const itemHeight = 16; // ارتفاع جدید مهره
+    // ارتفاع کل ردیف ۱۵۰ است. ارتفاع مهره ۱۴ است.
+    // می‌خواهیم حداکثر ارتفاع مهره‌ها برابر 150 - 14 = 136 باشد.
+    const maxStackHeight = 136; 
+    const itemHeight = 14; 
 
-    if (total > 1 && (total * itemHeight) > maxHeight) {
-        // محاسبه دقیق میزان همپوشانی
-        const availablePerItem = (maxHeight - itemHeight) / (total - 1);
-        const overlap = itemHeight - availablePerItem;
+    if (total > 1 && (total * itemHeight) > maxStackHeight) {
+        const overlapNeeded = (total * itemHeight) - maxStackHeight;
+        const overlapPerItem = overlapNeeded / (total - 1);
         
         checkers.forEach((c, idx) => {
-            if (idx > 0) c.style.marginTop = `-${overlap}px`;
+            if (idx > 0) c.style.marginTop = `-${overlapPerItem}px`;
             else c.style.marginTop = '0px';
         });
     } else {
         checkers.forEach((c, idx) => {
-            c.style.marginTop = idx === 0 ? '0px' : '2px';
+            c.style.marginTop = idx === 0 ? '0px' : '1px';
         });
     }
 }
