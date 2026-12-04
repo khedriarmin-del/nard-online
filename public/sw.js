@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nard-cache-v10'; // 👈 این خط را تغییر بده
+const CACHE_NAME = 'nard-cache-v12'; // 👈 این خط را تغییر بده
 const urlsToCache = [
   '/',
   '/index.html'
