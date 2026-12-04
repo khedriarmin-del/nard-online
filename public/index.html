@@ -160,8 +160,8 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 
 .center-bar {
     width: 28px;
-    background: rgba(255, 255, 255, 0.15); /* پس‌زمینه روشن تا مهره‌های مشکی دیده شوند */
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.6); /* پس‌زمینه تیره تا مهره سفید دیده بشه */
+    border: 2px solid rgba(255, 255, 255, 0.5); /* قاب روشن */
     border-radius: 6px;
     display: flex;
     flex-direction: column;
@@ -170,18 +170,20 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
     gap: 2px;
     padding: 4px 0;
     overflow: visible;
-    z-index: 5;
+    position: relative;
+    z-index: 100; /* میله وسط روی همه چیز باشه */
 }
 
 .center-bar .checker {
     transform: rotate(90deg);
     margin: 0 !important;
-    border: 1px solid rgba(255,255,255,0.8) !important; /* حاشیه روشن برای دیده شدن */
-    box-shadow: 0 0 8px rgba(0,0,0,0.9);
+    border: 2px solid #ffd93d !important; /* یک حاشیه طلایی موقت تا کاملاً مشخص باشه */
+    box-shadow: 0 0 10px rgba(0,0,0,1);
     flex-shrink: 0;
-    z-index: 10;
+    position: relative;
+    z-index: 101; /* مهره‌ها روی میله وسط */
 }
-.controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .dice-area { display: flex; gap: 22px; }
 .dice { width: 54px; height: 54px; background: var(--dice-bg); border-radius: 12px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; gap: 3px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 2px solid var(--dice-border); transition: transform 0.1s; background-size: cover;}
 .dice.rolling { animation: diceShake 0.1s infinite alternate; }
@@ -828,6 +830,14 @@ function startBotGame(difficulty, isNewMatch = true) {
   gameOver = false;
   document.getElementById('turnInfo').textContent = 'نوبت: سفید';
   document.getElementById('rollBtn').disabled = false;
+  // 🔴 کد تست: قرار دادن فوری مهره در میله وسط
+  const testTop = document.getElementById('topBar');
+  const testBot = document.getElementById('bottomBar');
+  testTop.innerHTML = '<div class="checker white"></div><div class="checker white"></div><div class="checker white"></div>';
+  testBot.innerHTML = '<div class="checker black"></div><div class="checker black"></div>';
+  updateBarCheckers(testTop);
+  updateBarCheckers(testBot);
+  // 🔴 پایان کد تست
   showMessage("شما سفید هستید. تاس بنداز.");
 }
 
