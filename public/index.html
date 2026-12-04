@@ -159,23 +159,24 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 .row:last-child .point { justify-content: flex-end; padding-bottom: 6px; }
 
 .center-bar { 
-  width: 26px; 
-  background: rgba(0, 0, 0, 0.5); /* پس‌زمینه تیره‌تر تا مهره‌ها دیده شوند */
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 6px; 
+  width: 28px; 
+  background: rgba(0, 0, 0, 0.8); /* پس‌زمینه کاملاً تیره */
+  border: 2px solid #555;
+  border-radius: 4px; 
   display: flex; 
   flex-direction: column; 
   align-items: center; 
   justify-content: center; 
-  padding: 6px 0; 
-  gap: 4px; /* فاصله بین مهره‌ها */
+  padding: 5px 0; 
+  gap: 2px; /* فاصله بین مهره‌ها */
   overflow: visible;
+  z-index: 5; /* بالاتر از تخته */
 }
 
 .center-bar .checker {
-  transform: rotate(90deg) scale(0.9); /* چرخش ۹۰ درجه برای حالت ایستاده */
-  margin: 0 !important; /* جلوگیری از تداخل با کدهای دیگر */
-  box-shadow: -2px 2px 5px rgba(0,0,0,0.8); /* سایه از بغل */
+  transform: rotate(90deg) scale(0.9);
+  margin: 0 !important;
+  box-shadow: -2px 2px 4px rgba(0,0,0,1);
 }
 .controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .dice-area { display: flex; gap: 22px; }
