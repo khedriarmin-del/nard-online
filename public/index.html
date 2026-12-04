@@ -138,26 +138,15 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 
 .board-wrapper { width: 100%; }
 .board {
-  width: 100%; max-width: 400px;
-  aspect-ratio: 1 / 1.04;
-  background: linear-gradient(145deg, #6b3e26, #4a2c17);
-  border: 6px solid #3d2314;
-  border-radius: 12px;
-  padding: 15px 10px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  display: flex; flex-direction: column; gap: 0;
+  width: 100%; background: var(--board-bg); border: 6px solid var(--board-border);
+  border-radius: 12px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  display: flex; flex-direction: column; gap: 8px; transition: background 0.3s, border-color 0.3s;
 }
-
-.board.has-image {
-  background-image: url('/board.jpg');
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-color: #4a2c17;
+.row { display: flex; height: 150px; gap: 2px; overflow: visible; }
+.point { 
+  flex: 1; position: relative; display: flex; flex-direction: column; 
+  align-items: center; cursor: pointer; z-index: 1; height: 100%;
 }
-
-.row { display: flex; height: 50%; gap: 0; padding: 10px 0; }
-.point { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 1; height: 100%; }
 
 .row:first-child .point::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 100%; clip-path: polygon(0% 0%, 100% 0%, 50% 100%); z-index: -1; }
 .row:first-child .point:nth-child(odd)::before { background: var(--point-odd-up); }
@@ -169,8 +158,7 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 .row:last-child .point:nth-child(even)::before { background: var(--point-even-down); }
 .row:last-child .point { justify-content: flex-end; padding-bottom: 6px; }
 
-.board.has-image .point::before { display: none !important; }
-
+.center-bar { width: 18px; background: var(--bar-bg); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 0; }
 .center-bar { width: 26px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; }
 .controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .dice-area { display: flex; gap: 22px; }
@@ -1521,10 +1509,6 @@ if ('serviceWorker' in navigator) {
     }).catch(err => console.log('SW registration failed:', err));
   });
 }
-const boardImageTest = new Image();
-boardImageTest.onload = () => { document.getElementById('gameBoard').classList.add('has-image'); };
-boardImageTest.onerror = () => { console.warn('⚠️ عکس تخته پیدا نشد.'); };
-boardImageTest.src = '/board.jpg';
 </script>
 </body>
 </html>
