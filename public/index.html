@@ -158,25 +158,26 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 .row:last-child .point:nth-child(even)::before { background: var(--point-even-down); }
 .row:last-child .point { justify-content: flex-end; padding-bottom: 6px; }
 
-.center-bar { 
-  width: 28px; 
-  background: rgba(0, 0, 0, 0.8); /* پس‌زمینه کاملاً تیره */
-  border: 2px solid #555;
-  border-radius: 4px; 
-  display: flex; 
-  flex-direction: column; 
-  align-items: center; 
-  justify-content: center; 
-  padding: 5px 0; 
-  gap: 2px; /* فاصله بین مهره‌ها */
-  overflow: visible;
-  z-index: 5; /* بالاتر از تخته */
+.center-bar {
+    width: 26px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 2px solid #444;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start; /* شروع از بالا */
+    gap: 4px;
+    padding: 5px 0;
+    overflow: visible;
+    z-index: 5;
 }
 
 .center-bar .checker {
-  transform: rotate(90deg) scale(0.9);
-  margin: 0 !important;
-  box-shadow: -2px 2px 4px rgba(0,0,0,1);
+    transform: rotate(90deg); /* چرخش ۹۰ درجه برای حالت ایستاده */
+    margin: 0 !important; /* حذف هرگونه فاصله مزاحم */
+    box-shadow: 0 0 8px rgba(0,0,0,0.8);
+    flex-shrink: 0;
 }
 .controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .dice-area { display: flex; gap: 22px; }
@@ -1056,7 +1057,31 @@ function getBoardState() {
   state.bar.black = document.getElementById('bottomBar').querySelectorAll('.black').length;
   return state;
 }
+function updateBarCheckers(bar) {
+    if (!bar) return;
+    const checkers = bar.querySelectorAll('.checker');
+    const total = checkers.length;
+    if (total === 0) return;
 
+    const maxVisible = 6; // حداکثر تعداد مهره‌ای که در ارتفاع جا می‌شود
+    const itemHeight = 22;
+    const standardGap = 4;
+
+    if (total <= maxVisible) {
+        checkers.forEach((c, idx) => {
+            c.style.marginTop = idx === 0 ? '0px' : `${standardGap}px`;
+        });
+    } else {
+        const currentHeight = total * itemHeight + (total - 1) * standardGap;
+        const maxHeight = maxVisible * itemHeight + (maxVisible - 1) * standardGap;
+        const totalOverlap = currentHeight - maxHeight;
+        const overlapMargin = totalOverlap / (total - 1);
+        
+        checkers.forEach((c, idx) => {
+            c.style.marginTop = idx === 0 ? '0px' : `-${overlapMargin}px`;
+        });
+    }
+}
 function applyBoardState(state) {
   document.querySelectorAll('.checker').forEach(c => c.remove());
   for (let pt in state.points) {
@@ -1066,8 +1091,10 @@ function applyBoardState(state) {
     for (let i = 0; i < state.points[pt].black; i++) el.innerHTML += '<div class="checker black"></div>';
   }
   const topBar = document.getElementById('topBar'), botBar = document.getElementById('bottomBar');
-  for (let i = 0; i < state.bar.white; i++) topBar.innerHTML += '<div class="checker white"></div>';
+    for (let i = 0; i < state.bar.white; i++) topBar.innerHTML += '<div class="checker white"></div>';
   for (let i = 0; i < state.bar.black; i++) botBar.innerHTML += '<div class="checker black"></div>';
+  updateBarCheckers(topBar); // 👈 این خط
+  updateBarCheckers(botBar); // 👈 این خط
   
   updateAllMargins();
   setupCheckerClicks();
@@ -1114,9 +1141,10 @@ document.querySelectorAll(".point").forEach(point => {
     const opp = currentTurn === "white" ? "black" : "white";
     const oppC = point.querySelectorAll("." + opp);
     if (oppC.length >= 2) { showMessage("این خانه بسته است!"); return; }
-    if (oppC.length === 1) {
+            if (oppC.length === 1) {
       const bar = document.getElementById(opp === "white" ? "topBar" : "bottomBar");
       bar.appendChild(oppC[0]);
+      updateBarCheckers(bar); // 👈 این خط اضافه شد
       playSound('hit'); showMessage("مهره حریف زده شد!");
     } else playSound('move');
     
