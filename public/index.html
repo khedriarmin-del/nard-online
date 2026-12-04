@@ -185,6 +185,13 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
     flex-shrink: 0;
     z-index: 101;
 }
+  .center-bar .checker.borne-off {
+    transform: rotate(90deg) scale(0.7) !important; /* کوچک‌تر و چرخیده */
+    opacity: 0.5; /* نیمه‌شفاف برای تفکیک از مهره‌های بار */
+    border: 1px dashed #4caf50 !important; /* حاشیه سبز برای خروجی */
+    margin-top: -5px !important; /* جمع‌وجور شدن در گوشه */
+    box-shadow: none;
+}
   controls { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .dice-area { display: flex; gap: 22px; }
 .dice { width: 54px; height: 54px; background: var(--dice-bg); border-radius: 12px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 8px; gap: 3px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 2px solid var(--dice-border); transition: transform 0.1s; background-size: cover;}
@@ -919,8 +926,8 @@ function setupLocalView() {
 }
 
 function hasCheckerOnBar() {
-  if (currentTurn === "white") return document.getElementById("topBar").querySelectorAll(".white").length > 0;
-  return document.getElementById("bottomBar").querySelectorAll(".black").length > 0;
+  if (currentTurn === "white") return document.getElementById("topBar").querySelectorAll(".white:not(.borne-off)").length > 0;
+  return document.getElementById("bottomBar").querySelectorAll(".black:not(.borne-off)").length > 0;
 }
 function canMoveTo(toPoint) {
   const opp = currentTurn === "white" ? "black" : "white";
@@ -1053,14 +1060,16 @@ function updateAllMargins() {
 // =======================================================
 
 function getBoardState() {
-  const state = { points: {}, bar: { white: 0, black: 0 } };
+  const state = { points: {}, bar: { white: 0, black: 0 }, borneOff: { white: 0, black: 0 } };
   document.querySelectorAll('.point').forEach(p => {
     const pt = p.dataset.point;
     const w = p.querySelectorAll('.white').length; const b = p.querySelectorAll('.black').length;
     if (w > 0 || b > 0) state.points[pt] = { white: w, black: b };
   });
-  state.bar.white = document.getElementById('topBar').querySelectorAll('.white').length;
-  state.bar.black = document.getElementById('bottomBar').querySelectorAll('.black').length;
+  state.bar.white = document.getElementById('topBar').querySelectorAll('.white:not(.borne-off)').length;
+  state.bar.black = document.getElementById('bottomBar').querySelectorAll('.black:not(.borne-off)').length;
+  state.borneOff.white = document.getElementById('topBar').querySelectorAll('.white.borne-off').length;
+  state.borneOff.black = document.getElementById('bottomBar').querySelectorAll('.black.borne-off').length;
   return state;
 }
 function updateBarCheckers(bar) {
@@ -1091,19 +1100,21 @@ function applyBoardState(state) {
   }
   
   const topBar = document.getElementById('topBar'), botBar = document.getElementById('bottomBar');
-  topBar.innerHTML = ''; 
-  botBar.innerHTML = '';
+  topBar.innerHTML = ''; botBar.innerHTML = '';
   
   for (let i = 0; i < state.bar.white; i++) topBar.innerHTML += '<div class="checker white"></div>';
   for (let i = 0; i < state.bar.black; i++) botBar.innerHTML += '<div class="checker black"></div>';
   
+  if(state.borneOff) {
+      for (let i = 0; i < state.borneOff.white; i++) topBar.innerHTML += '<div class="checker white borne-off"></div>';
+      for (let i = 0; i < state.borneOff.black; i++) botBar.innerHTML += '<div class="checker black borne-off"></div>';
+  }
+  
   updateBarCheckers(topBar);
   updateBarCheckers(botBar);
-  
   updateAllMargins();
   setupCheckerClicks();
 }
-
 function setupCheckerClicks() {
   document.querySelectorAll(".checker").forEach(checker => {
     checker.onclick = function (event) {
@@ -1168,13 +1179,20 @@ function tryBearOff(checker) {
   if (!canBearOff(checker)) { showMessage("هنوز نمی‌تونی مهره‌ها رو بیرون بندازی."); return; }
   const die = getBearOffDie(checker);
   if (die === null) { showMessage("با تاس‌های فعلی نمی‌تونی این مهره رو بیرون بندازی."); return; }
-  checker.remove(); playSound('bearoff');
+  
+  // 👈 تغییر: مهره به جای حذف، به میله وسط می‌رود
+  const bar = document.getElementById(currentTurn === "white" ? "topBar" : "bottomBar");
+  checker.classList.add("borne-off");
+  checker.classList.remove("selected", "can-bear-off");
+  bar.appendChild(checker);
+  
+  playSound('bearoff');
   const idx = diceValues.indexOf(die); if (idx > -1) diceValues.splice(idx, 1);
   selectedChecker = null; clearHighlights(); updateDiceDisplay(); setupCheckerClicks(); syncState();
   
-  updateAllMargins(); // فشرده‌سازی مجدد
+  updateAllMargins();
 
-  if (document.querySelectorAll(".checker." + currentTurn).length === 0) { endGame(currentTurn); return; }
+  if (document.querySelectorAll(".checker." + currentTurn + ":not(.borne-off)").length === 0) { endGame(currentTurn); return; }
   if (diceValues.length === 0) { endTurn(); } 
   else if (!hasAnyLegalMove()) { document.getElementById("passBtn").style.display = "block"; showMessage("هیچ حرکتی نداری! پاس بده."); } 
   else showMessage("مهره بیرون انداخته شد. " + diceValues.length + " حرکت باقی مونده.");
@@ -1196,7 +1214,7 @@ function endTurn() {
 }
 function calculateGamePoints(winner) {
   const loser = winner === 'white' ? 'black' : 'white';
-  const loserRemaining = document.querySelectorAll('.checker.' + loser).length;
+  const loserRemaining = document.querySelectorAll('.checker.' + loser + ':not(.borne-off)').length; // 👈 تغییر
   const loserBorneOff = 15 - loserRemaining;
   if (loserBorneOff === 0) return 2;
   return 1;
@@ -1403,12 +1421,17 @@ function aiMakeMove() {
 function aiExecuteMove(move) {
   if (gameOver) return;
   let fromEl = null;
-  if (move.type === "bearoff") {
-    fromEl = document.querySelector('.point[data-point="' + move.from + '"]');
+   if (move.type === "bearoff") {
+    const fromEl = document.querySelector('.point[data-point="' + move.from + '"]');
     if (!fromEl) return;
     const checker = fromEl.querySelector(".black");
     if (!checker) return;
-    checker.remove(); playSound('bearoff');
+    
+    // 👈 تغییر: مهره کامپیوتر هم به میله وسط می‌رود
+    const bar = document.getElementById("bottomBar");
+    checker.classList.add("borne-off");
+    bar.appendChild(checker);
+    playSound('bearoff');
   } else {
     let checker, toEl = document.querySelector('.point[data-point="' + move.to + '"]');
     if (!toEl) return;
@@ -1436,7 +1459,7 @@ function aiExecuteMove(move) {
   updateDiceDisplay(); setupCheckerClicks();
  updateAllMargins();
 
-  if (document.querySelectorAll(".checker.black").length === 0) { endGame('black'); return; }
+  if (document.querySelectorAll(".checker.black:not(.borne-off)").length === 0) { endGame('black'); return; }
   if (diceValues.length === 0) { setTimeout(() => endTurn(), 500); }
   else if (!hasAnyLegalMove()) { setTimeout(() => endTurn(), 500); }
   else { setTimeout(() => aiMakeMove(), 500); }
