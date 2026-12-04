@@ -1047,8 +1047,8 @@ function updatePointMargins(container) {
 
 function updateAllMargins() {
     document.querySelectorAll('.point').forEach(updatePointMargins);
-    updatePointMargins(document.getElementById('topBar'));
-    updatePointMargins(document.getElementById('bottomBar'));
+    updateBarCheckers(document.getElementById('topBar'));
+    updateBarCheckers(document.getElementById('bottomBar'));
 }
 // =======================================================
 
@@ -1070,12 +1070,14 @@ function updateBarCheckers(bar) {
     if (total === 0) return;
 
     if (total > 5) {
+        // اگر بیشتر از ۵ مهره بود، روی هم سوار می‌شوند
         const overlap = 8; 
         checkers.forEach((c, idx) => {
             if (idx > 0) c.style.marginTop = `-${overlap}px`;
             else c.style.marginTop = '0px';
         });
     } else {
+        // اگر ۵ تا یا کمتر بود، فاصله عادی
         checkers.forEach(c => c.style.marginTop = '0px');
     }
 }
@@ -1432,7 +1434,7 @@ function aiExecuteMove(move) {
   }
   const idx = diceValues.indexOf(move.die); if (idx > -1) diceValues.splice(idx, 1);
   updateDiceDisplay(); setupCheckerClicks();
-  if (fromEl) updatePointMargins(fromEl);
+ updateAllMargins();
 
   if (document.querySelectorAll(".checker.black").length === 0) { endGame('black'); return; }
   if (diceValues.length === 0) { setTimeout(() => endTurn(), 500); }
