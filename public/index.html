@@ -832,14 +832,6 @@ function startBotGame(difficulty, isNewMatch = true) {
   gameOver = false;
   document.getElementById('turnInfo').textContent = 'نوبت: سفید';
   document.getElementById('rollBtn').disabled = false;
-  // 🔴 کد تست: قرار دادن فوری مهره در میله وسط
-  const testTop = document.getElementById('topBar');
-  const testBot = document.getElementById('bottomBar');
-  testTop.innerHTML = '<div class="checker white"></div><div class="checker white"></div><div class="checker white"></div>';
-  testBot.innerHTML = '<div class="checker black"></div><div class="checker black"></div>';
-  updateBarCheckers(testTop);
-  updateBarCheckers(testBot);
-  // 🔴 پایان کد تست
   showMessage("شما سفید هستید. تاس بنداز.");
 }
 
