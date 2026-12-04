@@ -175,11 +175,12 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 }
 
 .center-bar .checker {
-    width: 12px !important; /* باریک شدن عرض */
-    height: 22px !important; /* ارتفاع ثابت */
+    width: 12px !important;
+    height: 22px !important;
     border-radius: 50% !important; 
-    transform: rotate(90deg); /* 👈 چرخش ۹۰ درجه */
-    margin: 2px 0 !important; 
+    transform: rotate(90deg);
+    margin-left: 0 !important; /* فقط چپ و راست مهم است */
+    margin-right: 0 !important;
     border: 1px solid rgba(255, 255, 255, 0.8) !important;
     box-shadow: 0 2px 6px rgba(0,0,0,0.9);
     flex-shrink: 0;
@@ -1078,16 +1079,25 @@ function updateBarCheckers(bar) {
     const total = checkers.length;
     if (total === 0) return;
 
-    if (total > 5) {
-        // اگر بیشتر از ۵ مهره بود، روی هم سوار می‌شوند
-        const overlap = 8; 
+    // حداکثر ارتفاع مجاز برای مهره‌ها (ارتفاع ردیف ۱۵۰ است)
+    const maxHeight = 130; 
+    const itemHeight = 22; // ارتفاع مهره
+
+    if (total * itemHeight > maxHeight) {
+        // اگر مهره‌ها بیشتر از ظرفیت بود، محاسبه میزان همپوشانی
+        const overlapNeeded = (total * itemHeight) - maxHeight;
+        const overlapPerItem = overlapNeeded / (total - 1);
+        
         checkers.forEach((c, idx) => {
-            if (idx > 0) c.style.marginTop = `-${overlap}px`;
+            // مهره اول فاصله ندارد، بقیه به سمت بالا (یا پایین) روی هم سوار می‌شوند
+            if (idx > 0) c.style.marginTop = `-${overlapPerItem}px`;
             else c.style.marginTop = '0px';
         });
     } else {
-        // اگر ۵ تا یا کمتر بود، فاصله عادی
-        checkers.forEach(c => c.style.marginTop = '0px');
+        // اگر ظرفیت داشت، فاصله عادی
+        checkers.forEach((c, idx) => {
+            c.style.marginTop = idx === 0 ? '0px' : '2px';
+        });
     }
 }
 function applyBoardState(state) {
