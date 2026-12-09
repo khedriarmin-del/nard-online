@@ -694,7 +694,6 @@ function leaveRoom() {
   location.reload();
 }
 
-let currentAdminTab = 'boards';
 function openAdminPanel() {
   const pass = prompt("رمز مدیریت را وارد کنید:");
   if (pass === "1234") { showScreen('screen-admin'); } 
@@ -744,7 +743,6 @@ function saveAdminConfig() {
   catch (e) { alert("حافظه پر شده است! عکس‌های سبک‌تری انتخاب کنید."); }
 }
 
-let currentShopTab = 'boards';
 function switchShopTab(tab) {
   currentShopTab = tab;
   document.querySelectorAll('#screen-shop .shop-tab').forEach(t => t.classList.remove('active'));
