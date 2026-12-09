@@ -159,33 +159,21 @@ p { font-size: 14px; color: #ccc; margin-bottom: 20px; text-align: center; line-
 .row:last-child .point { justify-content: flex-end; padding-bottom: 6px; }
 
 .center-bar {
-    width: 28px;
-    background: rgba(0, 0, 0, 0.6);
-    border: 2px solid rgba(255, 255, 255, 0.5);
-    border-radius: 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start; 
-    gap: 0; /* فاصله‌ها را با جاوا اسکریپت تنظیم می‌کنیم */
-    padding: 4px 0;
-    overflow: hidden; /* 👈 جلوگیری از بیرون زدن مهره‌ها */
-    height: 100%; /* پر کردن کل ارتفاع نیمه تخته */
-    position: relative;
-    z-index: 100;
+  width: 18px; background: linear-gradient(90deg, #2c1810, #3d2314, #2c1810);
+  border-radius: 4px; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; 
+  gap: 2px; padding: 4px 0;
+  overflow: hidden;
 }
 
 .center-bar .checker {
-    width: 12px !important;
-    height: 14px !important; /* کاهش ارتفاع برای محاسبات دقیق‌تر */
+    width: 12px !important; height: 14px !important;
     border-radius: 50% !important; 
     transform: rotate(90deg);
-    margin-left: 0 !important;
-    margin-right: 0 !important;
+    margin-left: 0 !important; margin-right: 0 !important;
     border: 1px solid rgba(255, 255, 255, 0.8) !important;
     box-shadow: 0 2px 4px rgba(0,0,0,0.9);
-    flex-shrink: 0;
-    z-index: 101;
+    flex-shrink: 0; z-index: 101;
 }
 
 .center-bar .checker.borne-off {
@@ -549,7 +537,8 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 
 <script>
 const socket = io();
-  // ================= تعریف پروفایل و دیتابیس =================
+
+// ================= تعریف پروفایل =================
 let profile = { 
     id: localStorage.getItem('nard_player_id') || Math.random().toString(36).substring(2, 10),
     name: 'بازیکن ' + Math.floor(Math.random() * 1000),
@@ -563,37 +552,41 @@ try {
     const savedProfile = JSON.parse(localStorage.getItem('nard_profile'));
     if (savedProfile) profile = { ...profile, ...savedProfile };
 } catch(e) {}
+
+// 👈 ریست کردن اجباری تم به حالت کلاسیک (برای پاک شدن تاس فیروزه‌ای و دایره‌های وسط)
+profile.activeBoard = 'classic';
+profile.activeDice = 'classic';
+profile.activeCheckers = 'classic';
 localStorage.setItem('nard_player_id', profile.id);
 
 function saveProfile() {
     localStorage.setItem('nard_profile', JSON.stringify(profile));
     if (typeof socket !== 'undefined') socket.emit('saveUser', profile);
 }
-// ===========================================================
-function saveProfile() {
-    localStorage.setItem('nard_profile', JSON.stringify(profile));
-    socket.emit('saveUser', profile);
-}
-// ==== تابع محافظت شده برای جلوگیری از کرش ====
-function saveProfile() {
-    saveProfile();;
-    if (typeof socket !== 'undefined') socket.emit('saveUser', profile);
-}
 
-const DEFAULT_SHOP_DATA = {
-  boards: { classic: { name: 'کلاسیک', price: 0, image: '', colors: 'linear-gradient(135deg, #8b5a2b, #6b3e1f)' }, dark: { name: 'شب تاریک', price: 100, image: '', colors: 'linear-gradient(135deg, #1e1e2e, #0e0e1e)' }, blue: { name: 'اقیانوس', price: 150, image: '', colors: 'linear-gradient(135deg, #1a3a6e, #0a2a5e)' }, green: { name: 'جنگل', price: 150, image: '', colors: 'linear-gradient(135deg, #2a5e2a, #1a4e1a)' }, neon: { name: 'نئون', price: 300, image: '', colors: 'linear-gradient(135deg, #ff00ff, #00ffff)' } },
-  dice: { classic: { name: 'سفید کلاسیک', price: 0, image: '', bg: '#fff', pip: '#111' }, gold: { name: 'طلایی', price: 100, image: '', bg: '#ffd700', pip: '#fff' }, red: { name: 'یاقوتی', price: 100, image: '', bg: '#ff4757', pip: '#fff' }, neon: { name: 'نئون آبی', price: 200, image: '', bg: '#00ffff', pip: '#000' } },
-  checkers: { classic: { name: 'کلاسیک', price: 0, image: '', w: '#fff', b: '#111' }, gold: { name: 'طلا و نقره', price: 150, image: '', w: '#ffd700', b: '#c0c0c0' }, glass: { name: 'شیشه‌ای', price: 250, image: '', w: 'rgba(255,255,255,0.5)', b: 'rgba(50,50,50,0.5)' } }
-};
+// ================= اتصال به دیتابیس =================
+let SHOP_DATA = JSON.parse(JSON.stringify(DEFAULT_SHOP_DATA));
 
-let SHOP_DATA;
-try {
-    SHOP_DATA = JSON.parse(localStorage.getItem('nard_shop_custom_data'));
-} catch (e) { console.error("Shop parse error", e); }
-
-if (!SHOP_DATA || !SHOP_DATA.boards) {
-    SHOP_DATA = JSON.parse(JSON.stringify(DEFAULT_SHOP_DATA));
-}
+socket.on('connect', () => {
+    socket.emit('loginUser', { playerId: profile.id, playerName: profile.name || 'بازیکن ' + Math.floor(Math.random() * 1000) }, (res) => {
+        if (res.user) {
+            profile = res.user;
+            
+            // 👈 دوباره تم رو ریست میکنیم که از دیتابیس هم کلاسیک لود بشه
+            profile.activeBoard = 'classic';
+            profile.activeDice = 'classic';
+            profile.activeCheckers = 'classic';
+            saveProfile();
+            
+            if (res.shopData) {
+                SHOP_DATA = res.shopData;
+            }
+            updateProfileUI();
+            if (typeof currentShopTab !== 'undefined') renderShop();
+            if (typeof currentAdminTab !== 'undefined') renderAdminPanel();
+        }
+    });
+});
 
 function updateProfileUI() {
   document.getElementById('profileName').textContent = profile.name;
