@@ -817,23 +817,6 @@ socket.on('chatMessage', (data) => {
   }
 });
 
-let isBotMode = false;
-let botDifficulty = 'medium';
-let myColor = sessionStorage.getItem('nard_myColor');
-let roomCode = sessionStorage.getItem('nard_roomCode');
-let currentTurn = "white";
-let selectedChecker = null;
-let diceValues = [];
-let diceRolled = false;
-let gameOver = false;
-let matchTarget = 3;
-let matchScore = { white: 0, black: 0 };
-let currentRoomType = 'random';
-let currentEntryFee = 0;
-let currentBonus = 0;
-
-let selectedTarget = 3;
-let selectedFee = 100;
 function selectTarget(t) {
   selectedTarget = t;
   document.getElementById('btnTarget3').classList.remove('active');
