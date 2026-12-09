@@ -1625,9 +1625,19 @@ if (roomCode && myColor) {
 } else { showScreen('screen-home'); }
 
 if ('serviceWorker' in navigator) {
+  let refreshing = false;
+  
+  // اگر سرویس‌ورکر جدیدی فعال شد، صفحه رو خودکار رفرش کن
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then(reg => {
-      reg.update(); // 👈 مجبور کردن مرورگر به چک کردن آپدیت
+      reg.update(); // چک کردن آپدیت در هر بار لود
     }).catch(err => console.log('SW registration failed:', err));
   });
 }
