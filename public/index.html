@@ -538,7 +538,34 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 <script>
 const socket = io();
 
-// ================= تعریف پروفایل =================
+// ۱. تعریف دیتای فروشگاه (باید اول باشد)
+const DEFAULT_SHOP_DATA = {
+  boards: { classic: { name: 'کلاسیک', price: 0, image: '', colors: 'linear-gradient(135deg, #8b5a2b, #6b3e1f)' }, dark: { name: 'شب تاریک', price: 100, image: '', colors: 'linear-gradient(135deg, #1e1e2e, #0e0e1e)' }, blue: { name: 'اقیانوس', price: 150, image: '', colors: 'linear-gradient(135deg, #1a3a6e, #0a2a5e)' }, green: { name: 'جنگل', price: 150, image: '', colors: 'linear-gradient(135deg, #2a5e2a, #1a4e1a)' }, neon: { name: 'نئون', price: 300, image: '', colors: 'linear-gradient(135deg, #ff00ff, #00ffff)' } },
+  dice: { classic: { name: 'سفید کلاسیک', price: 0, image: '', bg: '#fff', pip: '#111' }, gold: { name: 'طلایی', price: 100, image: '', bg: '#ffd700', pip: '#fff' }, red: { name: 'یاقوتی', price: 100, image: '', bg: '#ff4757', pip: '#fff' }, neon: { name: 'نئون آبی', price: 200, image: '', bg: '#00ffff', pip: '#000' } },
+  checkers: { classic: { name: 'کلاسیک', price: 0, image: '', w: '#fff', b: '#111' }, gold: { name: 'طلا و نقره', price: 150, image: '', w: '#ffd700', b: '#c0c0c0' }, glass: { name: 'شیشه‌ای', price: 250, image: '', w: 'rgba(255,255,255,0.5)', b: 'rgba(50,50,50,0.5)' } }
+};
+
+// ۲. تعریف متغیرهای بازی (باید قبل از توابع باشد)
+let isBotMode = false;
+let botDifficulty = 'medium';
+let myColor = sessionStorage.getItem('nard_myColor');
+let roomCode = sessionStorage.getItem('nard_roomCode');
+let currentTurn = "white";
+let selectedChecker = null;
+let diceValues = [];
+let diceRolled = false;
+let gameOver = false;
+let matchTarget = 3;
+let matchScore = { white: 0, black: 0 };
+let currentRoomType = 'random';
+let currentEntryFee = 0;
+let currentBonus = 0;
+let selectedTarget = 3;
+let selectedFee = 100;
+let currentAdminTab = 'boards';
+let currentShopTab = 'boards';
+
+// ۳. تعریف پروفایل
 let profile = { 
     id: localStorage.getItem('nard_player_id') || Math.random().toString(36).substring(2, 10),
     name: 'بازیکن ' + Math.floor(Math.random() * 1000),
@@ -553,26 +580,26 @@ try {
     if (savedProfile) profile = { ...profile, ...savedProfile };
 } catch(e) {}
 
-// 👈 ریست کردن اجباری تم به حالت کلاسیک (برای پاک شدن تاس فیروزه‌ای و دایره‌های وسط)
+// ریست اجباری تم
 profile.activeBoard = 'classic';
 profile.activeDice = 'classic';
 profile.activeCheckers = 'classic';
 localStorage.setItem('nard_player_id', profile.id);
 
+// ۴. تعریف دیتای فروشگاه (باید بعد از DEFAULT_SHOP_DATA باشد)
+let SHOP_DATA = JSON.parse(JSON.stringify(DEFAULT_SHOP_DATA));
+
+// ۵. تابع ذخیره
 function saveProfile() {
     localStorage.setItem('nard_profile', JSON.stringify(profile));
     if (typeof socket !== 'undefined') socket.emit('saveUser', profile);
 }
 
-// ================= اتصال به دیتابیس =================
-let SHOP_DATA = JSON.parse(JSON.stringify(DEFAULT_SHOP_DATA));
-
+// ۶. اتصال به دیتابیس
 socket.on('connect', () => {
     socket.emit('loginUser', { playerId: profile.id, playerName: profile.name || 'بازیکن ' + Math.floor(Math.random() * 1000) }, (res) => {
         if (res.user) {
             profile = res.user;
-            
-            // 👈 دوباره تم رو ریست میکنیم که از دیتابیس هم کلاسیک لود بشه
             profile.activeBoard = 'classic';
             profile.activeDice = 'classic';
             profile.activeCheckers = 'classic';
