@@ -4,13 +4,21 @@ const { Server } = require('socket.io');
 const path = require('path');
 const { MongoClient } = require('mongodb'); // 👈 اضافه شد
 
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+const path = require('path');
+const { MongoClient } = require('mongodb'); // 👈 فقط یک بار
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-const { MongoClient } = require('mongodb');
+
+// 👈 فقط یک بار تعریف uri و client
 const uri = "mongodb+srv://khedriarmin_db_user:XRldN3uaXRY4ahfY@cluster0.jwxhurm.mongodb.net/?retryWrites=true&w=majority";
 const client = new MongoClient(uri);
 let db;
+
 async function connectDB() {
     try {
         await client.connect();
@@ -20,19 +28,8 @@ async function connectDB() {
 }
 connectDB();
 // ================= دیتابیس MongoDB =================
-// 👇 اینجا به جای PASSWORD پسورد خودت رو بذار
-const uri = "mongodb+srv://khedriarmin_db_user:XRldN3uaXRY4ahfY@cluster0.jwxhurm.mongodb.net/?retryWrites=true&w=majority";
-const client = new MongoClient(uri);
-let db;
-async function connectDB() {
-    try {
-        await client.connect();
-        db = client.db('nard_game');
-        console.log("✅ Connected to MongoDB");
-    } catch (e) { console.error("❌ MongoDB Error:", e); }
-}
-connectDB();
-// ====================================================
+
+// از اینجا به بعد ادامه کدهای قبلی سرور (app.use, io.on و ...)
 
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: (res, filePath) => {
