@@ -2,12 +2,6 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
-const { MongoClient } = require('mongodb'); // 👈 اضافه شد
-
-const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-const path = require('path');
 const { MongoClient } = require('mongodb'); // 👈 فقط یک بار
 
 const app = express();
