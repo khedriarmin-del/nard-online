@@ -549,6 +549,27 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 
 <script>
 const socket = io();
+  // ================= تعریف پروفایل و دیتابیس =================
+let profile = { 
+    id: localStorage.getItem('nard_player_id') || Math.random().toString(36).substring(2, 10),
+    name: 'بازیکن ' + Math.floor(Math.random() * 1000),
+    coins: 1000, wins: 0, losses: 0, rating: 1000,
+    ownedBoards: ['classic'], activeBoard: 'classic',
+    ownedDice: ['classic'], activeDice: 'classic',
+    ownedCheckers: ['classic'], activeCheckers: 'classic'
+};
+
+try {
+    const savedProfile = JSON.parse(localStorage.getItem('nard_profile'));
+    if (savedProfile) profile = { ...profile, ...savedProfile };
+} catch(e) {}
+localStorage.setItem('nard_player_id', profile.id);
+
+function saveProfile() {
+    localStorage.setItem('nard_profile', JSON.stringify(profile));
+    if (typeof socket !== 'undefined') socket.emit('saveUser', profile);
+}
+// ===========================================================
 function saveProfile() {
     localStorage.setItem('nard_profile', JSON.stringify(profile));
     socket.emit('saveUser', profile);
