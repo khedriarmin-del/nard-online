@@ -274,14 +274,14 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 }
 @keyframes pulse { 0%, 100% { outline-color: #4caf50; } 50% { outline-color: #a5ffa8; } }
 /* فلش برای ردیف بالا (رو به پایین) */
+/* فلش برای ردیف بالا (رو به پایین) */
 .row:first-child .point.legal-target::after {
   content: "";
   position: absolute;
   bottom: 15px;
-  width: 0; height: 0;
   border-left: 12px solid transparent;
   border-right: 12px solid transparent;
-  border-top: 16px solid #4caf50;
+  border-top: 16px solid #4caf50; /* 👈 نوک به پایین */
   animation: bounceDown 1s infinite;
   z-index: 5;
 }
@@ -291,14 +291,12 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
   content: "";
   position: absolute;
   top: 15px;
-  width: 0; height: 0;
   border-left: 12px solid transparent;
   border-right: 12px solid transparent;
-  border-bottom: 16px solid #4caf50;
+  border-bottom: 16px solid #4caf50; /* 👈 نوک به بالا */
   animation: bounceUp 1s infinite;
   z-index: 5;
 }
-
 @keyframes bounceDown {
   0%, 100% { transform: translateY(0); opacity: 0.7; }
   50% { transform: translateY(5px); opacity: 1; }
@@ -1603,6 +1601,7 @@ function requestRoll() {
     diceValues = n1 === n2 ? [n1, n1, n1, n1] : [n1, n2];
     animateDiceThenSet([n1, n2], () => {
       diceRolled = true;
+       highlightLegalMoves();
       if (!hasAnyLegalMove()) { document.getElementById("passBtn").style.display = "block"; showMessage("هیچ حرکتی نداری! پاس بده."); } 
       else { showMessage("تاس انداختی. حرکت کن."); }
     });
@@ -1622,11 +1621,12 @@ socket.on('gameStart', (data) => {
   document.getElementById('chatToggle').classList.add('active');
   matchTarget = data.target || 3;
   if (data.matchScore) matchScore = data.matchScore;
-  currentRoomType = data.roomType;
-  currentEntryFee = data.entryFee;
-  currentBonus = data.bonus;
+  currentRoomType = data.roomType || 'random';
   
-  // کسر سکه در شروع بازی
+  // 👈 اصلاح خواندن سکه‌ها (با parseInt)
+  currentEntryFee = parseInt(data.entryFee) || 100;
+  currentBonus = parseInt(data.bonus) || 50;
+  
   if (profile.coins >= currentEntryFee) {
       profile.coins -= currentEntryFee;
       saveProfile();
@@ -1636,17 +1636,14 @@ socket.on('gameStart', (data) => {
   updateMatchInfo();
   if (data.whiteName) document.getElementById('whiteNameDisplay').textContent = data.whiteName;
   if (data.blackName) document.getElementById('blackNameDisplay').textContent = data.blackName;
-  
   document.getElementById('myColorDisplay').textContent = 'شما: ' + (myColor === 'white' ? 'سفید' : 'مشکی');
-  document.getElementById('myColorDisplay').style.color = myColor === 'white' ? '#fff' : '#aaa';
-
+  
   setupLocalView(); 
   resetBoard();
   currentTurn = 'white'; 
   gameOver = false;
   document.getElementById('turnInfo').textContent = 'نوبت: سفید';
   
-  // فعال کردن دکمه تاس فقط برای بازیکن سفید
   if (myColor === 'white') { 
       document.getElementById('rollBtn').disabled = false; 
       showMessage("شما سفید هستید. تاس بنداز."); 
@@ -1685,6 +1682,7 @@ socket.on('diceResult', (data) => {
   diceValues = data.n1 === data.n2 ? [data.n1, data.n1, data.n1, data.n1] : [data.n1, data.n2];
   animateDiceThenSet([data.n1, data.n2], () => {
     diceRolled = true;
+     highlightLegalMoves();
     if (data.roller === myColor) {
       if (!hasAnyLegalMove()) { document.getElementById("passBtn").style.display = "block"; showMessage("هیچ حرکتی نداری! پاس بده."); } 
       else { showMessage("تاس انداختی. حرکت کن."); }
@@ -1698,6 +1696,7 @@ socket.on('stateSync', (data) => {
   currentTurn = data.turn;
   document.getElementById('turnInfo').textContent = 'نوبت: ' + (currentTurn === 'white' ? 'سفید' : 'مشکی');
   document.getElementById("passBtn").style.display = "none";
+  highlightLegalMoves();
   if (currentTurn === myColor) {
     diceRolled = diceValues.length > 0;
     if (diceRolled) {
@@ -1753,13 +1752,15 @@ socket.on('opponentTimeout', () => {
   document.getElementById('disconnectTimer').style.display = 'none';
   if (disconnectTimerInterval) clearInterval(disconnectTimerInterval);
 
-  // برد و دریافت سکه
   gameOver = true;
   profile.wins += 1;
   
   let winCoins = 0;
-  if (currentRoomType === 'random') winCoins = currentEntryFee + currentBonus; 
-  else if (currentRoomType === 'private') winCoins = currentEntryFee; 
+  if (currentRoomType === 'random') {
+      winCoins = currentEntryFee + currentBonus; // 100 + 50 = 150
+  } else if (currentRoomType === 'private') {
+      winCoins = currentEntryFee * 2; // بردن کل سکه‌های خودت و حریف
+  }
   
   profile.coins += winCoins;
   saveProfile();
@@ -1767,7 +1768,6 @@ socket.on('opponentTimeout', () => {
   playSound('win');
   triggerConfetti();
 
-  // نمایش پیام برد با دکمه بازگشت
   document.getElementById('overlayIcon').textContent = '🏆';
   document.getElementById('overlayTitle').textContent = 'حریف از بازی خارج شد!';
   document.getElementById('overlayMessage').innerHTML = 'شما برنده این مسابقه شدید.<br><br>🪙 ' + toPersian(winCoins) + ' سکه دریافت کردید!';
