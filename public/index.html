@@ -29,7 +29,30 @@
   --b-checker: radial-gradient(circle at 35% 35%, #666666, #111111);
   --b-border: #000;
 }
+/* تایمر قطعی حریف */
+#disconnectTimer {
+  display: none;
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #ff4757, #c0392b);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+  z-index: 9999;
+  box-shadow: 0 8px 25px rgba(255, 71, 87, 0.6);
+  border: 2px solid #ffb8b8;
+  text-align: center;
+  animation: pulseTimer 1s infinite alternate;
+}
 
+@keyframes pulseTimer {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.05); }
+}
 body.theme-dark { --page-bg: linear-gradient(160deg, #050510, #0a0a20, #151530); --board-bg: linear-gradient(145deg, #1e1e2e, #0e0e1e); --board-border: #050510; --point-odd-up: linear-gradient(180deg, #6a2a2a, #4a1a1a); --point-odd-down: linear-gradient(0deg, #6a2a2a, #4a1a1a); --point-even-up: linear-gradient(180deg, #3a3a5a, #2a2a4a); --point-even-down: linear-gradient(0deg, #3a3a5a, #2a2a4a); --bar-bg: #050510; }
 body.theme-blue { --page-bg: linear-gradient(160deg, #0a1a3e, #1a2a5e, #2a3a7e); --board-bg: linear-gradient(145deg, #1a3a6e, #0a2a5e); --board-border: #0a1a3e; --point-odd-up: linear-gradient(180deg, #6ab0ff, #3a80ef); --point-odd-down: linear-gradient(0deg, #6ab0ff, #3a80ef); --point-even-up: linear-gradient(180deg, #2a4a8e, #1a3a6e); --point-even-down: linear-gradient(0deg, #2a4a8e, #1a3a6e); --bar-bg: #0a1a3e; }
 body.theme-green { --page-bg: linear-gradient(160deg, #0a2e0a, #1a4e1a, #2a6e2a); --board-bg: linear-gradient(145deg, #2a5e2a, #1a4e1a); --board-border: #0a2e0a; --point-odd-up: linear-gradient(180deg, #7fdf7f, #4faf4f); --point-odd-down: linear-gradient(0deg, #7fdf7f, #4faf4f); --point-even-up: linear-gradient(180deg, #3a7e3a, #2a6e2a); --point-even-down: linear-gradient(0deg, #3a7e3a, #2a6e2a); --bar-bg: #0a2e0a; }
@@ -290,7 +313,9 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 <body>
 
 <div id="confetti-container"></div>
-
+<div id="disconnectTimer">
+  ⏱ حریف قطع شده! زمان برگشت: <span id="disconnectTime">60</span> ثانیه
+</div>
 <!-- ================== HOME SCREEN ================== -->
 <div id="screen-home" class="start-home active">
   <div class="top-bar">
@@ -1692,7 +1717,72 @@ socket.on('gameOver', (data) => {
 socket.on('opponentDisconnected', () => { if (!isBotMode) showMessage("⚠️ حریف قطع شد! ۶۰ ثانیه فرصت دارد برگردد..."); });
 socket.on('opponentReconnected', () => { if (!isBotMode) showMessage("✅ حریف برگشت! بازی ادامه دارد."); });
 socket.on('opponentTimeout', () => { if (!isBotMode) { alert("حریف برنگشت. شما برنده شدید!"); leaveRoom(); } });
+// ================== بخش تایمر قطعی حریف ==================
+let disconnectTimerInterval = null;
 
+socket.on('opponentDisconnected', () => {
+  if (isBotMode || gameOver) return;
+  showMessage("⚠️ حریف قطع شد! در حال انتظار برای بازگشت...");
+  
+  document.getElementById('disconnectTimer').style.display = 'block';
+  let timeLeft = 60;
+  document.getElementById('disconnectTime').textContent = timeLeft;
+
+  if (disconnectTimerInterval) clearInterval(disconnectTimerInterval);
+
+  disconnectTimerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('disconnectTime').textContent = timeLeft;
+    if (timeLeft <= 0) {
+      clearInterval(disconnectTimerInterval);
+      document.getElementById('disconnectTimer').style.display = 'none';
+    }
+  }, 1000);
+});
+
+socket.on('opponentReconnected', () => {
+  if (isBotMode) return;
+  showMessage("✅ حریف برگشت! بازی ادامه دارد.");
+  document.getElementById('disconnectTimer').style.display = 'none';
+  if (disconnectTimerInterval) clearInterval(disconnectTimerInterval);
+});
+
+socket.on('opponentTimeout', () => {
+  if (isBotMode) return;
+  
+  document.getElementById('disconnectTimer').style.display = 'none';
+  if (disconnectTimerInterval) clearInterval(disconnectTimerInterval);
+
+  // برد و دریافت سکه
+  gameOver = true;
+  profile.wins += 1;
+  
+  let winCoins = 0;
+  if (currentRoomType === 'random') winCoins = currentEntryFee + currentBonus; 
+  else if (currentRoomType === 'private') winCoins = currentEntryFee; 
+  
+  profile.coins += winCoins;
+  saveProfile();
+  updateProfileUI();
+  playSound('win');
+  triggerConfetti();
+
+  // نمایش پیام برد با دکمه بازگشت
+  document.getElementById('overlayIcon').textContent = '🏆';
+  document.getElementById('overlayTitle').textContent = 'حریف از بازی خارج شد!';
+  document.getElementById('overlayMessage').innerHTML = 'شما برنده این مسابقه شدید.<br><br>🪙 ' + toPersian(winCoins) + ' سکه دریافت کردید!';
+  
+  const primaryBtn = document.getElementById('overlayPrimaryBtn');
+  const secondaryBtn = document.getElementById('overlaySecondaryBtn');
+  
+  primaryBtn.style.display = 'none'; 
+  secondaryBtn.style.display = 'block';
+  secondaryBtn.textContent = '🏠 بازگشت به خانه';
+  secondaryBtn.onclick = leaveRoom;
+  
+  document.getElementById('overlay').style.display = 'flex';
+});
+// ==========================================================
 if (roomCode && myColor) {
     socket.emit('joinRoom', { code: roomCode, playerId: profile.id, playerName: profile.name }, (res) => {
         if (!res.success) {
