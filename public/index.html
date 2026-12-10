@@ -663,15 +663,22 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 const socket = io();
 // ================== مدیریت صفحه لودینگ ==================
 window.addEventListener('load', () => {
-  // حداقل ۳.۵ ثانیه صبر کن تا انیمیشن کامل شود، بعد صفحه را محو کن
+  const loader = document.getElementById('loadingScreen');
+  
+  // اگر قبلاً در این جلسه لود شده، فورا مخفی کن
+  if (sessionStorage.getItem('app_loaded')) {
+     if(loader) loader.style.display = 'none';
+     return;
+  }
+  
+  // اگر بار اول است، ۱۰ ثانیه صبر کن
   setTimeout(() => {
-    const loader = document.getElementById('loadingScreen');
     if (loader) {
       loader.classList.add('fade-out');
-      // بعد از محو شدن، کاملاً مخفی‌اش کن تا روی کلیک‌ها اثر نگذارد
       setTimeout(() => { loader.style.display = 'none'; }, 600); 
     }
-  }, 3500); 
+    sessionStorage.setItem('app_loaded', 'true');
+  }, 10000); 
 });
 // ۱. تعریف دیتای فروشگاه (باید اول باشد)
 const DEFAULT_SHOP_DATA = {
