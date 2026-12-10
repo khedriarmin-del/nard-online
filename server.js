@@ -197,16 +197,30 @@ io.on('connection', (socket) => {
       io.to(room.code).emit('matchOver', { winner, scores: room.matchScore, gamesWon: room.gamesWon, roomType: room.roomType, entryFee: room.entryFee, bonus: room.bonus });
     } else { io.to(room.code).emit('startNextGame', { scores: room.matchScore, nextTurn: winner }); }
   });
-  socket.on('disconnect', () => {
+    socket.on('disconnect', () => {
     matchmakingQueue = matchmakingQueue.filter(p => p.socketId !== socket.id);
-    const code = socket.roomCode; if (!code) return;
-    const room = rooms.get(code); if (!room) return;
+    const code = socket.roomCode;
+    if (!code) return;
+    const room = rooms.get(code);
+    if (!room) return;
+    
     if (room.players.white === socket.id) room.players.white = null;
     if (room.players.black === socket.id) room.players.black = null;
-    if (!room.players.white && !room.players.black) { rooms.delete(code); } 
-    else {
-      socket.to(code).emit('opponentDisconnected'); room.disconnectedAt = Date.now();
-      setTimeout(() => { const r = rooms.get(code); if (r && r.disconnectedAt && Date.now() - r.disconnectedAt >= 59000) socket.to(code).emit('opponentTimeout'); }, 60000);
+    
+    if (!room.players.white && !room.players.black) {
+      rooms.delete(code);
+    } else {
+      socket.to(code).emit('opponentDisconnected');
+      room.disconnectedAt = Date.now();
+      
+      // 👈 تایمر ۶۰ ثانیه‌ای
+      setTimeout(() => {
+        const r = rooms.get(code);
+        if (r && r.disconnectedAt && Date.now() - r.disconnectedAt >= 59000) {
+          socket.to(code).emit('opponentTimeout');
+          rooms.delete(code); // پاک کردن اتاق بعد از اتمام زمان
+        }
+      }, 60000);
     }
   });
 });
