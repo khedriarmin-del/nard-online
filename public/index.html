@@ -250,9 +250,39 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
   outline: 3px solid #4caf50; outline-offset: 2px; animation: pulse 1s infinite; 
 }
 @keyframes pulse { 0%, 100% { outline-color: #4caf50; } 50% { outline-color: #a5ffa8; } }
-.point.legal-target::after { 
-  content: ""; position: absolute; inset: 20%; border: 3px dashed #4caf50; 
-  border-radius: 50%; pointer-events: none; z-index: 5; animation: targetPulse 1s infinite; 
+/* فلش برای ردیف بالا (رو به پایین) */
+.row:first-child .point.legal-target::after {
+  content: "";
+  position: absolute;
+  bottom: 15px;
+  width: 0; height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 16px solid #4caf50;
+  animation: bounceDown 1s infinite;
+  z-index: 5;
+}
+
+/* فلش برای ردیف پایین (رو به بالا) */
+.row:last-child .point.legal-target::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  width: 0; height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-bottom: 16px solid #4caf50;
+  animation: bounceUp 1s infinite;
+  z-index: 5;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+@keyframes bounceUp {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50% { transform: translateY(-5px); opacity: 1; }
 }
 @keyframes targetPulse { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1); } }
 </style>
@@ -1010,15 +1040,28 @@ function hasAnyLegalMove() {
 function clearHighlights() { document.querySelectorAll('.point.legal-target').forEach(p => p.classList.remove('legal-target')); }
 function highlightLegalMoves() {
   clearHighlights();
-  if (!selectedChecker || !diceRolled || gameOver) return;
-  const parent = selectedChecker.parentElement;
-  const isFromBar = parent.id === "topBar" || parent.id === "bottomBar";
-  const from = isFromBar ? null : parseInt(parent.getAttribute("data-point"));
+  if (!diceRolled || gameOver) return;
+  
   const unique = [...new Set(diceValues)];
+  
+  // 👈 اگر مهره روی بار داری، خودکار مقصدهای ورود رو نشون بده
+  if (hasCheckerOnBar()) {
+    for (const die of unique) {
+      let to = currentTurn === "white" ? (25 - die) : die;
+      if (to < 1 || to > 24) continue;
+      if (!canMoveTo(to)) continue;
+      const el = document.querySelector('.point[data-point="' + to + '"]');
+      if (el) el.classList.add('legal-target');
+    }
+    return; 
+  }
+
+  if (!selectedChecker) return;
+  const parent = selectedChecker.parentElement;
+  const from = parseInt(parent.getAttribute("data-point"));
+  
   for (const die of unique) {
-    let to;
-    if (isFromBar) to = currentTurn === "white" ? (25 - die) : die;
-    else to = currentTurn === "white" ? (from - die) : (from + die);
+    let to = currentTurn === "white" ? (from - die) : (from + die);
     if (to < 1 || to > 24) continue;
     if (!canMoveTo(to)) continue;
     const el = document.querySelector('.point[data-point="' + to + '"]');
@@ -1156,41 +1199,64 @@ function setupCheckerClicks() {
 document.querySelectorAll(".point").forEach(point => {
   point.onclick = function () {
     if (gameOver || currentTurn !== myColor) return;
-    if (!selectedChecker || !diceRolled) return;
+    if (!diceRolled) return;
+    
     const to = parseInt(point.getAttribute("data-point"));
-    const fromParent = selectedChecker.parentElement;
-    const isFromBar = fromParent.id === "topBar" || fromParent.id === "bottomBar";
-    let dist;
-    if (isFromBar) {
+    let fromParent, isFromBar = false, dist;
+
+    // 👈 اگر مهره روی بار داری، خودکار از بار حرکت میکنه
+    if (hasCheckerOnBar()) {
+      isFromBar = true;
       dist = currentTurn === "white" ? (25 - to) : to;
-      if (dist < 1 || dist > 6) { showMessage("این خانه مجاز نیست!"); return; }
+      if (dist < 1 || dist > 6) return;
     } else {
+      if (!selectedChecker) return;
+      fromParent = selectedChecker.parentElement;
       const from = parseInt(fromParent.getAttribute("data-point"));
       dist = Math.abs(to - from);
-      if (currentTurn === "white" && to >= from) { showMessage("سفید به کوچک‌تر!"); return; }
-      if (currentTurn === "black" && to <= from) { showMessage("مشکی به بزرگ‌تر!"); return; }
+      if (currentTurn === "white" && to >= from) return;
+      if (currentTurn === "black" && to <= from) return;
     }
-    if (!diceValues.includes(dist)) { showMessage("فاصله با تاس نمی‌خوره!"); return; }
+
+    if (!diceValues.includes(dist)) return;
     const opp = currentTurn === "white" ? "black" : "white";
     const oppC = point.querySelectorAll("." + opp);
-    if (oppC.length >= 2) { showMessage("این خانه بسته است!"); return; }
-            if (oppC.length === 1) {
+    if (oppC.length >= 2) return;
+    
+    if (oppC.length === 1) {
       const bar = document.getElementById(opp === "white" ? "topBar" : "bottomBar");
       bar.appendChild(oppC[0]);
-      updateBarCheckers(bar); // 👈 این خط اضافه شد
+      updateBarCheckers(bar);
       playSound('hit'); showMessage("مهره حریف زده شد!");
     } else playSound('move');
     
-    const moved = selectedChecker;
-    point.appendChild(moved); moved.classList.remove("selected", "can-bear-off"); selectedChecker = null; clearHighlights();
-    const idx = diceValues.indexOf(dist); if (idx > -1) diceValues.splice(idx, 1);
-    updateDiceDisplay(); setupCheckerClicks(); syncState();
+    let moved;
+    if (isFromBar) {
+        const bar = document.getElementById(currentTurn === "white" ? "topBar" : "bottomBar");
+        moved = Array.from(bar.querySelectorAll("." + currentTurn)).find(c => !c.classList.contains("borne-off"));
+    } else {
+        moved = selectedChecker;
+    }
     
-    updateAllMargins(); // فشرده‌سازی مجدد
-
+    if (!moved) return;
+    
+    point.appendChild(moved); 
+    moved.classList.remove("selected", "can-bear-off"); 
+    selectedChecker = null; 
+    clearHighlights();
+    
+    const idx = diceValues.indexOf(dist); if (idx > -1) diceValues.splice(idx, 1);
+    updateDiceDisplay(); setupCheckerClicks(); 
+    
+    updateAllMargins(); 
+    syncState();
+    
     if (diceValues.length === 0) { endTurn(); } 
     else if (!hasAnyLegalMove()) { document.getElementById("passBtn").style.display = "block"; showMessage("هیچ حرکتی نداری! پاس بده."); } 
-    else showMessage("حرکت انجام شد. " + diceValues.length + " حرکت باقی مونده.");
+    else { 
+        highlightLegalMoves(); 
+        showMessage("حرکت انجام شد. " + diceValues.length + " حرکت باقی مونده."); 
+    }
   };
 });
 function tryBearOff(checker) {
@@ -1222,13 +1288,15 @@ function endTurn() {
   if (selectedChecker) { selectedChecker.classList.remove("selected", "can-bear-off"); selectedChecker = null; }
   currentTurn = currentTurn === "white" ? "black" : "white";
   document.getElementById('turnInfo').textContent = 'نوبت: ' + (currentTurn === 'white' ? 'سفید' : 'مشکی');
+  
   if (gameOver) return;
+  syncState(); // 👈 این خط باعث میشه پاس دادن به سرور بره
+  
   if (isBotMode && currentTurn === 'black') {
     document.getElementById("rollBtn").disabled = true; showMessage("کامپیوتر در حال فکر کردن...");
     setTimeout(() => aiTurn(), 800);
   } else if (currentTurn === myColor) { document.getElementById("rollBtn").disabled = false; showMessage("نوبت شماست. تاس بنداز."); } 
   else { showMessage("نوبت حریف..."); }
-  syncState();
 }
 function calculateGamePoints(winner) {
   const loser = winner === 'white' ? 'black' : 'white';
@@ -1566,10 +1634,20 @@ socket.on('startNextGame', (data) => {
   matchScore = data.scores; updateMatchInfo();
   setupLocalView(); resetBoard();
   currentTurn = data.nextTurn; gameOver = false;
-  diceValues = []; diceRolled = false; updateDiceDisplay();
+  
+  diceValues = []; // 👈 پاک کردن تاس‌های قبلی
+  diceRolled = false; 
+  updateDiceDisplay();
+  document.getElementById("passBtn").style.display = "none";
+  
   document.getElementById('turnInfo').textContent = 'نوبت: ' + (currentTurn === 'white' ? 'سفید' : 'مشکی');
-  if (currentTurn === myColor) { document.getElementById('rollBtn').disabled = false; showMessage("نوبت شماست. تاس بنداز."); } 
-  else { document.getElementById('rollBtn').disabled = true; showMessage("در انتظار حرکت حریف..."); }
+  if (currentTurn === myColor) { 
+      document.getElementById('rollBtn').disabled = false; 
+      showMessage("نوبت شماست. تاس بنداز."); 
+  } else { 
+      document.getElementById('rollBtn').disabled = true; 
+      showMessage("در انتظار حرکت حریف..."); 
+  }
 });
 socket.on('matchOver', (data) => {
   matchScore = data.scores; updateMatchInfo(); gameOver = true;
