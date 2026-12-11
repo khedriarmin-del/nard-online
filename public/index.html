@@ -361,6 +361,63 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 .loader-instructions h3 {
   color: #ffd93d; margin-bottom: 8px; font-size: 15px;
 }
+  /* ===== هدر بازیکن‌ها ===== */
+.player-hud {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(0,0,0,0.4); padding: 8px 15px; border-radius: 12px; margin-bottom: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.player-info { display: flex; flex-direction: column; align-items: center; }
+.p-name { font-size: 13px; font-weight: bold; color: #fff; }
+.p-score { font-size: 16px; font-weight: bold; color: #ffd93d; }
+.match-status { display: flex; flex-direction: column; align-items: center; }
+.match-label { font-size: 11px; color: #aaa; }
+#turnInfo { font-size: 14px; font-weight: bold; color: #4caf50; }
+
+/* ===== تخته، سینی‌ها و تاس ===== */
+.board-wrapper { position: relative; width: 100%; max-width: 420px; }
+
+.bear-off-tray {
+    width: 90%; height: 28px; margin: 0 auto;
+    background: linear-gradient(90deg, #2a150a, #4a2511, #2a150a);
+    border: 2px solid #5c3620; border-radius: 8px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 2px; padding: 2px; box-shadow: inset 0 4px 8px rgba(0,0,0,0.8);
+}
+.top-tray { border-bottom: none; border-radius: 8px 8px 0 0; }
+.bottom-tray { border-top: none; border-radius: 0 0 8px 8px; }
+
+.board {
+    width: 100%; background: linear-gradient(145deg, #f4d03f, #e67e22);
+    border: 6px solid #3a1c0d; border-radius: 0; padding: 8px;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.6);
+    display: flex; flex-direction: column; gap: 4px;
+}
+
+.dice-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex; gap: 12px; z-index: 50;
+    pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.dice-center.show { opacity: 1; }
+
+.dice { 
+    width: 44px; height: 44px; 
+    background: linear-gradient(145deg, #ffffff, #d4d4d4);
+    border-radius: 10px; display: grid; 
+    grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    padding: 6px; gap: 2px;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.8), inset 0 -3px 5px rgba(0,0,0,0.2), inset 0 3px 5px rgba(255,255,255,0.9); 
+    border: 1px solid #bbb;
+}
+.dice .pip { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #444, #000); }
+.dice.rolling { animation: spinDice 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes spinDice {
+    0% { transform: scale(0.5) rotate(0deg) translateY(-50px); }
+    50% { transform: scale(1.2) rotate(360deg) translateY(0); }
+    100% { transform: scale(1) rotate(720deg) translateY(0); }
+}
 </style>
 </head>
 <body>
@@ -569,7 +626,6 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 <div id="screen-game" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:10px; justify-content:center; overflow-y:auto; max-width:100%;">
   <div style="display:flex; flex-direction:column; width:100%; max-width:480px; align-items:center;">
     
-    <!-- نوار وضعیت بازیکن‌ها -->
     <div class="player-hud">
       <div class="player-info black-player">
         <span class="p-name" id="blackNameDisplay">مشکی</span>
@@ -587,12 +643,8 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
     
     <div class="message" id="message" style="margin-bottom: 5px;"></div>
 
-    <!-- صفحه اصلی بازی (تخته، سینی‌ها و تاس‌ها) -->
     <div class="board-wrapper">
-      
-      <!-- سینی مهره‌های خارج شده بازیکن مشکی (بالا) -->
       <div class="bear-off-tray top-tray" id="topTray"></div>
-
       <div class="board" id="gameBoard">
         <div class="row">
           <div class="point" data-point="13"></div><div class="point" data-point="14"></div>
@@ -613,11 +665,8 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
           <div class="point" data-point="2"></div><div class="point" data-point="1"></div>
         </div>
       </div>
-
-      <!-- سینی مهره‌های خارج شده بازیکن سفید (پایین) -->
       <div class="bear-off-tray bottom-tray" id="bottomTray"></div>
 
-      <!-- تاس‌های وسط تخته -->
       <div class="dice-center" id="diceCenter">
         <div class="dice" id="dice1">
             <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
@@ -633,7 +682,7 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
     </div>
 
     <div class="controls">
-      <button class="btn btn-pass" id="passBtn" style="display:none;">پاس بده (حرکتی نداری)</button>
+      <button class="btn btn-pass" id="passBtn" style="display:none;">پاس بده</button>
       <button class="btn" id="rollBtn" onclick="requestRoll()" disabled>تاس بنداز</button>
       <button class="btn btn-exit" onclick="confirmExitGame()">🚪 خروج از بازی</button>
     </div>
@@ -1275,6 +1324,30 @@ function updateBarCheckers(bar) {
             c.style.marginTop = idx === 0 ? '0px' : '1px';
         });
     }
+}
+  function updateTrays() {
+    const topTray = document.getElementById('topTray');
+    const botTray = document.getElementById('bottomTray');
+    if (!topTray || !botTray) return;
+    
+    topTray.innerHTML = '';
+    botTray.innerHTML = '';
+
+    const topBar = document.getElementById('topBar');
+    const botBar = document.getElementById('bottomBar');
+
+    topBar.querySelectorAll('.checker.borne-off').forEach(c => {
+        const clone = c.cloneNode(true);
+        clone.classList.remove('borne-off');
+        topTray.appendChild(clone);
+        c.remove();
+    });
+    botBar.querySelectorAll('.checker.borne-off').forEach(c => {
+        const clone = c.cloneNode(true);
+        clone.classList.remove('borne-off');
+        botTray.appendChild(clone);
+        c.remove();
+    });
 }
   function applyBoardState(state) {
   document.querySelectorAll('.checker').forEach(c => c.remove());
