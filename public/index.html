@@ -566,24 +566,33 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 </div>
 
 <!-- ================== SCREEN GAME ================== -->
-<div id="screen-game" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:20px; justify-content:center; overflow-y:auto; max-width:100%;">
-  <div style="display:flex; flex-direction:column; width:100%; max-width:440px;">
-    <div class="match-bar">
-      <span class="match-label" id="matchLabel">بازی ۳ امتیازی</span>
-      <span>⚪ <span id="whiteScore">۰</span></span>
-      <span>⚫ <span id="blackScore">۰</span></span>
-      <span id="myColorDisplay">شما: -</span>
+<div id="screen-game" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:10px; justify-content:center; overflow-y:auto; max-width:100%;">
+  <div style="display:flex; flex-direction:column; width:100%; max-width:480px; align-items:center;">
+    
+    <!-- نوار وضعیت بازیکن‌ها -->
+    <div class="player-hud">
+      <div class="player-info black-player">
+        <span class="p-name" id="blackNameDisplay">مشکی</span>
+        <span class="p-score">⚫ <span id="blackScore">۰</span></span>
+      </div>
+      <div class="match-status">
+        <span class="match-label" id="matchLabel">۳ امتیازی</span>
+        <span id="turnInfo">نوبت: سفید</span>
+      </div>
+      <div class="player-info white-player">
+        <span class="p-name" id="whiteNameDisplay">سفید</span>
+        <span class="p-score">⚪ <span id="whiteScore">۰</span></span>
+      </div>
     </div>
     
-    <div style="display: flex; justify-content: space-between; width: 100%; font-size: 13px; margin-bottom: 5px; color: #aaa;">
-      <span id="whiteNameDisplay">سفید</span>
-      <span id="blackNameDisplay">مشکی</span>
-    </div>
+    <div class="message" id="message" style="margin-bottom: 5px;"></div>
 
-    <div class="turn-info" id="turnInfo">در انتظار شروع...</div>
-    <div class="message" id="message"></div>
-
+    <!-- صفحه اصلی بازی (تخته، سینی‌ها و تاس‌ها) -->
     <div class="board-wrapper">
+      
+      <!-- سینی مهره‌های خارج شده بازیکن مشکی (بالا) -->
+      <div class="bear-off-tray top-tray" id="topTray"></div>
+
       <div class="board" id="gameBoard">
         <div class="row">
           <div class="point" data-point="13"></div><div class="point" data-point="14"></div>
@@ -604,21 +613,26 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
           <div class="point" data-point="2"></div><div class="point" data-point="1"></div>
         </div>
       </div>
+
+      <!-- سینی مهره‌های خارج شده بازیکن سفید (پایین) -->
+      <div class="bear-off-tray bottom-tray" id="bottomTray"></div>
+
+      <!-- تاس‌های وسط تخته -->
+      <div class="dice-center" id="diceCenter">
+        <div class="dice" id="dice1">
+            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
+            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
+            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
+        </div>
+        <div class="dice" id="dice2">
+            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
+            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
+            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
+        </div>
+      </div>
     </div>
 
     <div class="controls">
-      <div class="dice-area">
-        <div class="dice" id="dice1">
-          <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-          <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-          <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-        </div>
-        <div class="dice" id="dice2">
-          <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-          <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-          <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-        </div>
-      </div>
       <button class="btn btn-pass" id="passBtn" style="display:none;">پاس بده (حرکتی نداری)</button>
       <button class="btn" id="rollBtn" onclick="requestRoll()" disabled>تاس بنداز</button>
       <button class="btn btn-exit" onclick="confirmExitGame()">🚪 خروج از بازی</button>
@@ -1264,6 +1278,7 @@ function updateBarCheckers(bar) {
 }
   function applyBoardState(state) {
   document.querySelectorAll('.checker').forEach(c => c.remove());
+  
   for (let pt in state.points) {
     const el = document.querySelector(`.point[data-point="${pt}"]`);
     if (!el) continue;
@@ -1285,6 +1300,7 @@ function updateBarCheckers(bar) {
   updateBarCheckers(topBar);
   updateBarCheckers(botBar);
   updateAllMargins();
+  updateTrays(); // 👈 این خط برای انتقال به سینی اضافه شد
   setupCheckerClicks();
 }
 function setupCheckerClicks() {
@@ -1375,11 +1391,12 @@ function tryBearOff(checker) {
   const die = getBearOffDie(checker);
   if (die === null) { showMessage("با تاس‌های فعلی نمی‌تونی این مهره رو بیرون بندازی."); return; }
   
-  // 👈 تغییر: مهره به جای حذف، به میله وسط می‌رود
- const bar = document.getElementById(currentTurn === "white" ? "bottomBar" : "topBar");
+  const bar = document.getElementById(currentTurn === "white" ? "bottomBar" : "topBar");
   checker.classList.add("borne-off");
   checker.classList.remove("selected", "can-bear-off");
   bar.appendChild(checker);
+  
+  updateTrays(); // 👈 این خط برای انتقال به سینی اضافه شد
   
   playSound('bearoff');
   const idx = diceValues.indexOf(die); if (idx > -1) diceValues.splice(idx, 1);
@@ -1618,15 +1635,17 @@ function aiMakeMove() {
 function aiExecuteMove(move) {
   if (gameOver) return;
   let fromEl = null;
-    if (move.type === "bearoff") {
-    const fromEl = document.querySelector('.point[data-point="' + move.from + '"]');
+  
+  if (move.type === "bearoff") {
+    fromEl = document.querySelector('.point[data-point="' + move.from + '"]');
     if (!fromEl) return;
     const checker = fromEl.querySelector(".black");
     if (!checker) return;
     
-    const bar = document.getElementById("topBar"); // 👈 مشکی‌ها به بالای میله
+    const bar = document.getElementById("topBar"); // مشکی‌ها به بالای میله
     checker.classList.add("borne-off");
     bar.appendChild(checker);
+    updateTrays(); // 👈 این خط برای انتقال به سینی اضافه شد
     playSound('bearoff');
   } else {
     let checker, toEl = document.querySelector('.point[data-point="' + move.to + '"]');
@@ -1641,19 +1660,15 @@ function aiExecuteMove(move) {
     }
     if (!checker) return;
     const whiteOnTarget = toEl.querySelectorAll(".white");
-        if (whiteOnTarget.length === 1) { 
-        const topBar = document.getElementById("topBar");
-        topBar.appendChild(whiteOnTarget[0]); 
-        updateBarCheckers(topBar); // 👈 این خط اضافه شد
-        playSound('hit'); 
-    }
+    if (whiteOnTarget.length === 1) { document.getElementById("topBar").appendChild(whiteOnTarget[0]); playSound('hit'); } 
     else playSound('move');
     toEl.appendChild(checker);
     updatePointMargins(toEl);
   }
+  
   const idx = diceValues.indexOf(move.die); if (idx > -1) diceValues.splice(idx, 1);
   updateDiceDisplay(); setupCheckerClicks();
- updateAllMargins();
+  if (fromEl) updatePointMargins(fromEl);
 
   if (document.querySelectorAll(".checker.black:not(.borne-off)").length === 0) { endGame('black'); return; }
   if (diceValues.length === 0) { setTimeout(() => endTurn(), 500); }
@@ -1665,15 +1680,30 @@ function stopDiceAnim() { if (diceAnimId) { clearInterval(diceAnimId); diceAnimI
 function animateDiceThenSet(vals, cb) {
   stopDiceAnim();
   const d1 = document.getElementById('dice1'), d2 = document.getElementById('dice2');
-  d1.classList.add('rolling'); d2.classList.add('rolling'); playSound('dice');
+  const container = document.getElementById('diceCenter');
+  
+  container.classList.add('show');
+  d1.classList.remove('rolling'); d2.classList.remove('rolling');
+  
+  // اجبار مرورگر به ری‌استارت انیمیشن
+  void d1.offsetWidth; void d2.offsetWidth; 
+  
+  d1.classList.add('rolling'); d2.classList.add('rolling');
+  playSound('dice');
+  
   let i = 0;
   diceAnimId = setInterval(() => {
     setDiceFace(d1, Math.floor(Math.random() * 6) + 1);
     setDiceFace(d2, Math.floor(Math.random() * 6) + 1);
     i++;
     if (i >= 8) {
-      stopDiceAnim(); d1.classList.remove('rolling'); d2.classList.remove('rolling');
+      stopDiceAnim(); 
+      d1.classList.remove('rolling'); d2.classList.remove('rolling');
       setDiceFace(d1, vals[0]); setDiceFace(d2, vals[1]);
+      
+      // مخفی کردن تاس‌ها بعد از ۲.۵ ثانیه
+      setTimeout(() => { container.classList.remove('show'); }, 2500);
+      
       if (cb) cb();
     }
   }, 60);
