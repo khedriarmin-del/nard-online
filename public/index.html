@@ -914,17 +914,60 @@ function renderAdminPanel() {
     const image = (item && item.image) ? item.image : '';
     const name = (item && item.name) ? item.name : key;
     
-    row.innerHTML = `
-      <div class="admin-row-title">${name} (${key})</div>
-      <label style="font-size:11px; color:#aaa;">قیمت (سکه):</label>
-      <input type="number" class="admin-input" id="price-${key}" value="${price}">
-      <div class="file-input-wrapper">
-        <label>انتخاب عکس از سیستم:</label>
-        <input type="file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, '${currentAdminTab}', '${key}')">
-        <input type="hidden" id="image-${key}" value="${image}">
-        ${image ? '<div style="color:#4caf50; font-size:10px; margin-top:3px;">✅ عکس تنظیم شده است</div>' : ''}
-      </div>
-    `;
+    // عنوان
+    const title = document.createElement('div');
+    title.className = 'admin-row-title';
+    title.textContent = name + ' (' + key + ')';
+    row.appendChild(title);
+    
+    // لیبل قیمت
+    const priceLabel = document.createElement('label');
+    priceLabel.style.fontSize = '11px';
+    priceLabel.style.color = '#aaa';
+    priceLabel.textContent = 'قیمت (سکه):';
+    row.appendChild(priceLabel);
+    
+    // اینپوت قیمت
+    const priceInput = document.createElement('input');
+    priceInput.type = 'number';
+    priceInput.className = 'admin-input';
+    priceInput.id = 'price-' + key;
+    priceInput.value = price;
+    row.appendChild(priceInput);
+    
+    // بخش آپلود عکس
+    const fileWrapper = document.createElement('div');
+    fileWrapper.className = 'file-input-wrapper';
+    
+    const fileLabel = document.createElement('label');
+    fileLabel.textContent = 'انتخاب عکس از سیستم:';
+    fileWrapper.appendChild(fileLabel);
+    
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.className = 'admin-input';
+    fileInput.onchange = function(event) {
+      handleImageUpload(event, currentAdminTab, key);
+    };
+    fileWrapper.appendChild(fileInput);
+    
+    const hiddenInput = document.createElement('input');
+    hiddenInput.type = 'hidden';
+    hiddenInput.id = 'image-' + key;
+    hiddenInput.value = image;
+    fileWrapper.appendChild(hiddenInput);
+    
+    if (image) {
+      const successDiv = document.createElement('div');
+      successDiv.style.color = '#4caf50';
+      successDiv.style.fontSize = '10px';
+      successDiv.style.marginTop = '3px';
+      successDiv.textContent = '✅ عکس تنظیم شده است';
+      fileWrapper.appendChild(successDiv);
+    }
+    
+    row.appendChild(fileWrapper);
     list.appendChild(row);
   }
 }
