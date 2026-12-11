@@ -2045,6 +2045,14 @@ if ('serviceWorker' in navigator) {
     }).catch(err => console.log('SW registration failed:', err));
   });
 }
+      // 👈 کد قطعی برای بسته شدن لودینگ
+setTimeout(() => {
+  const loader = document.getElementById('loadingScreen');
+  if (loader) {
+    loader.classList.add('fade-out');
+    setTimeout(() => { loader.style.display = 'none'; }, 600);
+  }
+}, 3000);
 </script>
 </body>
 </html>
