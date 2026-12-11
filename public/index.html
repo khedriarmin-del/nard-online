@@ -908,7 +908,7 @@ function renderAdminPanel() {
     row.innerHTML = `
       <div class="admin-row-title">${item.name} (${key})</div>
       <label style="font-size:11px; color:#aaa;">قیمت (سکه):</label>
-      <input type="number" class="admin-input" id="price-${key}" value="${item.price}">
+    <input type="number" class="admin-input" id="price-${key}" value="${item.price || 0}">
       <div class="file-input-wrapper">
         <label>انتخاب عکس از سیستم:</label>
         <input type="file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, '${currentAdminTab}', '${key}')">
