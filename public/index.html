@@ -418,6 +418,11 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
     50% { transform: scale(1.2) rotate(360deg) translateY(0); }
     100% { transform: scale(1) rotate(720deg) translateY(0); }
 }
+  /* اصلاح چیدمان تخته */
+body { overflow-x: hidden; }
+.screen-game { width: 100vw; overflow-x: hidden; }
+.board-wrapper { width: 95%; max-width: 420px; margin: 0 auto; }
+.board-bg { object-fit: contain !important; }
 </style>
 </head>
 <body>
@@ -1080,7 +1085,6 @@ function startBotGame(difficulty, isNewMatch = true) {
       matchScore = { white: 0, black: 0 };
   }
   showScreen('screen-game');
-  document.getElementById('chatToggle').classList.remove('active');
   updateMatchInfo();
   document.getElementById('whiteNameDisplay').textContent = profile.name;
   document.getElementById('blackNameDisplay').textContent = '🤖 کامپیوتر (' + (difficulty === 'easy' ? 'آسان' : difficulty === 'medium' ? 'متوسط' : 'سخت') + ')';
