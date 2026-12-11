@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nard-cache-v31'; // هر بار تغییر بزرگی دادی این عدد رو زیاد کن
+const CACHE_NAME = 'nard-cache-v32'; // هر بار تغییر بزرگی دادی این عدد رو زیاد کن
 const urlsToCache = ['/', '/index.html'];
 
 self.addEventListener('install', event => {
