@@ -612,7 +612,21 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
   <button class="btn btn-online" onclick="joinRoom()">ورود به بازی</button>
   <button class="btn btn-secondary" onclick="showScreen('screen-create')">بازگشت</button>
 </div>
-
+<!-- ================== HOME SCREEN ================== -->
+<div id="screen-home" class="screen active">
+  <h1>🎲 نرد آنلاین</h1>
+  <p>یک اتاق بسازید یا با حریف بازی کنید.</p>
+  
+  <button class="btn btn-ai" onclick="showScreen('screen-ai-setup')">🤖 بازی با کامپیوتر</button>
+  <button class="btn btn-random" onclick="showScreen('screen-random-setup')">🎲 حریف تصادفی</button>
+  <button class="btn btn-online" onclick="showScreen('screen-create')">➕ اتاق اختصاصی</button>
+  <button class="btn btn-secondary" onclick="showScreen('screen-join')">🔑 ورود با کد اتاق</button>
+  
+  <div style="display: flex; gap: 10px; width: 100%; margin-top: 10px;">
+    <button class="btn btn-rank" onclick="showScreen('screen-ranking')" style="flex: 1;">🏆 رتبه‌بندی</button>
+    <button class="btn btn-secondary" onclick="showScreen('screen-shop')" style="flex: 1; background: #b8860b;">🛒 فروشگاه</button>
+  </div>
+</div>
 <!-- ================== SCREEN WAIT ================== -->
 <div id="screen-wait" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:20px; justify-content:center; overflow-y:auto;">
   <h1>در انتظار حریف...</h1>
@@ -861,12 +875,18 @@ function playSound(name) {
 function toPersian(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
 function showScreen(id) {
   document.querySelectorAll('.screen, .start-home').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.getElementById('chatToggle').classList.remove('active');
-  document.getElementById('chatWindow').classList.remove('open');
-  if (id === 'screen-shop') renderShop();
-  if (id === 'screen-admin') renderAdminPanel();
-  if (id === 'screen-ranking') updateProfileUI();
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  
+  const chatToggle = document.getElementById('chatToggle');
+  if (chatToggle) chatToggle.classList.remove('active');
+  
+  const chatWindow = document.getElementById('chatWindow');
+  if (chatWindow) chatWindow.classList.remove('open');
+  
+  if (id === 'screen-shop' && typeof renderShop === 'function') renderShop();
+  if (id === 'screen-admin' && typeof renderAdminPanel === 'function') renderAdminPanel();
+  if (id === 'screen-ranking' && typeof updateProfileUI === 'function') updateProfileUI();
 }
 function showMessage(t) { document.getElementById('message').textContent = t; }
 function leaveRoom() {
