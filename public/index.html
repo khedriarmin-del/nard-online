@@ -706,24 +706,19 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
   </div>
 </div>
 // ================== مدیریت صفحه لودینگ ==================
-window.addEventListener('load', () => {
-  const loader = document.getElementById('loadingScreen');
-  
-  // اگر قبلاً در این جلسه لود شده، فورا مخفی کن
-  if (sessionStorage.getItem('app_loaded')) {
-     if(loader) loader.style.display = 'none';
-     return;
-  }
-  
-  // اگر بار اول است، ۱۰ ثانیه صبر کن
-  setTimeout(() => {
-    if (loader) {
-      loader.classList.add('fade-out');
-      setTimeout(() => { loader.style.display = 'none'; }, 600); 
+// مدیریت صفحه لودینگ (قفل نمی‌کنه و حتماً بسته میشه)
+const loaderScreen = document.getElementById('loadingScreen');
+if (loaderScreen) {
+    if (sessionStorage.getItem('app_loaded')) {
+        loaderScreen.style.display = 'none';
+    } else {
+        setTimeout(() => {
+            loaderScreen.classList.add('fade-out');
+            setTimeout(() => { loaderScreen.style.display = 'none'; }, 600);
+            sessionStorage.setItem('app_loaded', 'true');
+        }, 5000); // ۵ ثانیه
     }
-    sessionStorage.setItem('app_loaded', 'true');
-  }, 10000); 
-});
+}
 // ۱. تعریف دیتای فروشگاه (باید اول باشد)
 const DEFAULT_SHOP_DATA = {
   boards: { classic: { name: 'کلاسیک', price: 0, image: '', colors: 'linear-gradient(135deg, #8b5a2b, #6b3e1f)' }, dark: { name: 'شب تاریک', price: 100, image: '', colors: 'linear-gradient(135deg, #1e1e2e, #0e0e1e)' }, blue: { name: 'اقیانوس', price: 150, image: '', colors: 'linear-gradient(135deg, #1a3a6e, #0a2a5e)' }, green: { name: 'جنگل', price: 150, image: '', colors: 'linear-gradient(135deg, #2a5e2a, #1a4e1a)' }, neon: { name: 'نئون', price: 300, image: '', colors: 'linear-gradient(135deg, #ff00ff, #00ffff)' } },
