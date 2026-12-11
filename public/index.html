@@ -1047,7 +1047,6 @@ function startBotGame(difficulty, isNewMatch = true) {
   updateMatchInfo();
   document.getElementById('whiteNameDisplay').textContent = profile.name;
   document.getElementById('blackNameDisplay').textContent = '🤖 کامپیوتر (' + (difficulty === 'easy' ? 'آسان' : difficulty === 'medium' ? 'متوسط' : 'سخت') + ')';
-  document.getElementById('myColorDisplay').textContent = 'شما: سفید';
   setupLocalView(); 
   resetBoard();
   currentTurn = 'white'; 
@@ -1103,7 +1102,6 @@ socket.on('matchFound', (data) => { roomCode = data.code; sessionStorage.setItem
 socket.on('assignedColor', (color) => {
   myColor = color; 
   sessionStorage.setItem('nard_myColor', color);
-  document.getElementById('myColorDisplay').textContent = 'شما: ' + (myColor === 'white' ? 'سفید' : 'مشکی');
   setupLocalView();
 });
 
@@ -1827,7 +1825,6 @@ socket.on('gameStart', (data) => {
   updateMatchInfo();
   if (data.whiteName) document.getElementById('whiteNameDisplay').textContent = data.whiteName;
   if (data.blackName) document.getElementById('blackNameDisplay').textContent = data.blackName;
-  document.getElementById('myColorDisplay').textContent = 'شما: ' + (myColor === 'white' ? 'سفید' : 'مشکی');
   
   setupLocalView(); 
   resetBoard();
