@@ -640,56 +640,70 @@ body { overflow-x: hidden; }
       <div class="score" id="blackScoreDisplay">⚫ <span id="blackScore">۰</span></div>
     </div>
 
-    <!-- بخش بازی -->
-    <div class="board-section">
-      <div class="board-wrapper" id="gameBoard">
-        <img class="board-bg" src="/board.png" alt="تخته نرد">
-        
-        <div class="points-grid" id="pointsGrid">
-          <!-- ردیف بالا (۱۲ تا ۱) -->
-          <div class="point top" data-point="12"></div><div class="point top" data-point="11"></div>
-          <div class="point top" data-point="10"></div><div class="point top" data-point="9"></div>
-          <div class="point top" data-point="8"></div><div class="point top" data-point="7"></div>
-          
-          <div class="center-bar" id="topBar"></div>
-          
-          <div class="point top" data-point="6"></div><div class="point top" data-point="5"></div>
-          <div class="point top" data-point="4"></div><div class="point top" data-point="3"></div>
-          <div class="point top" data-point="2"></div><div class="point top" data-point="1"></div>
+    
+Armin Khedri <khedri.armin@gmail.com>
+4:51 PM (1 minute ago)
+to me
 
-          <!-- ردیف پایین (۱۳ تا ۲۴) -->
-          <div class="point bottom" data-point="13"></div><div class="point bottom" data-point="14"></div>
-          <div class="point bottom" data-point="15"></div><div class="point bottom" data-point="16"></div>
-          <div class="point bottom" data-point="17"></div><div class="point bottom" data-point="18"></div>
-          
-          <div class="center-bar" id="bottomBar"></div>
-          
-          <div class="point bottom" data-point="19"></div><div class="point bottom" data-point="20"></div>
-          <div class="point bottom" data-point="21"></div><div class="point bottom" data-point="22"></div>
-          <div class="point bottom" data-point="23"></div><div class="point bottom" data-point="24"></div>
-        </div>
+<!-- جایگزین بخش تخته در HTML -->
+<div class="board-wrapper">
+<img class="board-bg" src="board.png" alt="تخته نرد">
 
-        <!-- تاس‌ها -->
-        <div class="dice-area">
-          <div class="dice-3d" id="dice1">
-            <div class="face face-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-2"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-          </div>
-          <div class="dice-3d" id="dice2">
-            <div class="face face-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-2"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
+<div class="points-grid" id="pointsGrid">
+<!-- ردیف بالا -->
+<div class="point top" data-point="12"></div>
+<div class="point top" data-point="11"></div>
+<div class="point top" data-point="10"></div>
+<div class="point top" data-point="9"></div>
+<div class="point top" data-point="8"></div>
+<div class="point top" data-point="7"></div>
+<div class="point top" data-point="6"></div>
+<div class="point top" data-point="5"></div>
+<div class="point top" data-point="4"></div>
+<div class="point top" data-point="3"></div>
+<div class="point top" data-point="2"></div>
+<div class="point top" data-point="1"></div>
+
+<!-- فضای وسط (بار) -->
+<div></div><div></div><div></div><div></div><div></div><div></div>
+<div></div><div></div><div></div><div></div><div></div><div></div>
+
+<!-- ردیف پایین -->
+<div class="point bottom" data-point="13"></div>
+<div class="point bottom" data-point="14"></div>
+<div class="point bottom" data-point="15"></div>
+<div class="point bottom" data-point="16"></div>
+<div class="point bottom" data-point="17"></div>
+<div class="point bottom" data-point="18"></div>
+<div class="point bottom" data-point="19"></div>
+<div class="point bottom" data-point="20"></div>
+<div class="point bottom" data-point="21"></div>
+<div class="point bottom" data-point="22"></div>
+<div class="point bottom" data-point="23"></div>
+<div class="point bottom" data-point="24"></div>
+</div>
+
+<!-- تاس‌ها -->
+<div class="dice-area">
+<div class="dice-3d" id="dice1">
+<!-- 6 وجه تاس -->
+<div class="face face-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-2"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+</div>
+<div class="dice-3d" id="dice2">
+<div class="face face-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-2"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="face face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+</div>
+</div>
+</div>
 
     <!-- دکمه‌ها و وضعیت -->
     <div class="controls" style="padding: 10px; background: #f7f0e6; display:flex; flex-direction:column; gap:8px;">
