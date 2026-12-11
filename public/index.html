@@ -612,21 +612,7 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
   <button class="btn btn-online" onclick="joinRoom()">ورود به بازی</button>
   <button class="btn btn-secondary" onclick="showScreen('screen-create')">بازگشت</button>
 </div>
-<!-- ================== HOME SCREEN ================== -->
-<div id="screen-home" class="screen active">
-  <h1>🎲 نرد آنلاین</h1>
-  <p>یک اتاق بسازید یا با حریف بازی کنید.</p>
-  
-  <button class="btn btn-ai" onclick="showScreen('screen-ai-setup')">🤖 بازی با کامپیوتر</button>
-  <button class="btn btn-random" onclick="showScreen('screen-random-setup')">🎲 حریف تصادفی</button>
-  <button class="btn btn-online" onclick="showScreen('screen-create')">➕ اتاق اختصاصی</button>
-  <button class="btn btn-secondary" onclick="showScreen('screen-join')">🔑 ورود با کد اتاق</button>
-  
-  <div style="display: flex; gap: 10px; width: 100%; margin-top: 10px;">
-    <button class="btn btn-rank" onclick="showScreen('screen-ranking')" style="flex: 1;">🏆 رتبه‌بندی</button>
-    <button class="btn btn-secondary" onclick="showScreen('screen-shop')" style="flex: 1; background: #b8860b;">🛒 فروشگاه</button>
-  </div>
-</div>
+
 <!-- ================== SCREEN WAIT ================== -->
 <div id="screen-wait" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:20px; justify-content:center; overflow-y:auto;">
   <h1>در انتظار حریف...</h1>
@@ -719,6 +705,9 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
     </div>
   </div>
 </div>
+  <script>
+const socket = io();
+
 // ================== مدیریت صفحه لودینگ ==================
 // مدیریت صفحه لودینگ (قفل نمی‌کنه و حتماً بسته میشه)
 const loaderScreen = document.getElementById('loadingScreen');
@@ -2045,7 +2034,7 @@ if ('serviceWorker' in navigator) {
     }).catch(err => console.log('SW registration failed:', err));
   });
 }
-      // 👈 کد قطعی برای بسته شدن لودینگ
+     // 👈 کد قطعی برای بسته شدن لودینگ
 setTimeout(() => {
   const loader = document.getElementById('loadingScreen');
   if (loader) {
@@ -2053,6 +2042,7 @@ setTimeout(() => {
     setTimeout(() => { loader.style.display = 'none'; }, 600);
   }
 }, 3000);
+
 </script>
 </body>
 </html>
