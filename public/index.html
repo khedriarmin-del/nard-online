@@ -623,107 +623,88 @@ input[type="file"]::file-selector-button { background: #3a5a8a; color: #fff; bor
 </div>
 
 <!-- ================== SCREEN GAME ================== -->
-<div id="screen-game" class="screen" style="position:fixed; inset:0; background:var(--page-bg); z-index:100; padding:10px; justify-content:center; overflow-y:auto; max-width:100%;">
-  <div style="display:flex; flex-direction:column; width:100%; max-width:480px; align-items:center;">
+<div id="screen-game" class="screen" style="position:fixed; inset:0; background:#f7f0e6; z-index:100; padding:0; justify-content:center; overflow:hidden;">
+  <div class="app" style="width:100%; height:100%; display:flex; flex-direction:column; max-width:480px; margin:0 auto; position:relative;">
     
-    <div class="player-hud">
-      <div class="player-info black-player">
-        <span class="p-name" id="blackNameDisplay">مشکی</span>
-        <span class="p-score">⚫ <span id="blackScore">۰</span></span>
+    <!-- بازیکن بالا (حریف) -->
+    <div class="player-bar">
+      <div class="player-info">
+        <div class="player-avatar" style="background:#333; color:#fff;">🤖</div>
+        <div class="player-name" id="blackNameDisplay">حریف</div>
       </div>
-      <div class="match-status">
-        <span class="match-label" id="matchLabel">۳ امتیازی</span>
-        <span id="turnInfo">نوبت: سفید</span>
-      </div>
-      <div class="player-info white-player">
-        <span class="p-name" id="whiteNameDisplay">سفید</span>
-        <span class="p-score">⚪ <span id="whiteScore">۰</span></span>
-      </div>
+      <div class="score" id="blackScoreDisplay">⚫ <span id="blackScore">۰</span></div>
     </div>
-    
-    <div class="message" id="message" style="margin-bottom: 5px;"></div>
 
-    <div class="board-wrapper">
-      <div class="bear-off-tray top-tray" id="topTray"></div>
-      <div class="board" id="gameBoard">
-        <div class="row">
-          <div class="point" data-point="13"></div><div class="point" data-point="14"></div>
-          <div class="point" data-point="15"></div><div class="point" data-point="16"></div>
-          <div class="point" data-point="17"></div><div class="point" data-point="18"></div>
+    <!-- بخش بازی -->
+    <div class="board-section">
+      <div class="board-wrapper" id="gameBoard">
+        <img class="board-bg" src="/board.png" alt="تخته نرد">
+        
+        <div class="points-grid" id="pointsGrid">
+          <!-- ردیف بالا (۱۲ تا ۱) -->
+          <div class="point top" data-point="12"></div><div class="point top" data-point="11"></div>
+          <div class="point top" data-point="10"></div><div class="point top" data-point="9"></div>
+          <div class="point top" data-point="8"></div><div class="point top" data-point="7"></div>
+          
           <div class="center-bar" id="topBar"></div>
-          <div class="point" data-point="19"></div><div class="point" data-point="20"></div>
-          <div class="point" data-point="21"></div><div class="point" data-point="22"></div>
-          <div class="point" data-point="23"></div><div class="point" data-point="24"></div>
-        </div>
-        <div class="row">
-          <div class="point" data-point="12"></div><div class="point" data-point="11"></div>
-          <div class="point" data-point="10"></div><div class="point" data-point="9"></div>
-          <div class="point" data-point="8"></div><div class="point" data-point="7"></div>
+          
+          <div class="point top" data-point="6"></div><div class="point top" data-point="5"></div>
+          <div class="point top" data-point="4"></div><div class="point top" data-point="3"></div>
+          <div class="point top" data-point="2"></div><div class="point top" data-point="1"></div>
+
+          <!-- ردیف پایین (۱۳ تا ۲۴) -->
+          <div class="point bottom" data-point="13"></div><div class="point bottom" data-point="14"></div>
+          <div class="point bottom" data-point="15"></div><div class="point bottom" data-point="16"></div>
+          <div class="point bottom" data-point="17"></div><div class="point bottom" data-point="18"></div>
+          
           <div class="center-bar" id="bottomBar"></div>
-          <div class="point" data-point="6"></div><div class="point" data-point="5"></div>
-          <div class="point" data-point="4"></div><div class="point" data-point="3"></div>
-          <div class="point" data-point="2"></div><div class="point" data-point="1"></div>
+          
+          <div class="point bottom" data-point="19"></div><div class="point bottom" data-point="20"></div>
+          <div class="point bottom" data-point="21"></div><div class="point bottom" data-point="22"></div>
+          <div class="point bottom" data-point="23"></div><div class="point bottom" data-point="24"></div>
         </div>
-      </div>
-      <div class="bear-off-tray bottom-tray" id="bottomTray"></div>
 
-      <div class="dice-center" id="diceCenter">
-        <div class="dice" id="dice1">
-            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-        </div>
-        <div class="dice" id="dice2">
-            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
-            <span class="pip hidden"></span><span class="pip hidden"></span><span class="pip hidden"></span>
+        <!-- تاس‌ها -->
+        <div class="dice-area">
+          <div class="dice-3d" id="dice1">
+            <div class="face face-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-2"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          </div>
+          <div class="dice-3d" id="dice2">
+            <div class="face face-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-2"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="controls">
-      <button class="btn btn-pass" id="passBtn" style="display:none;">پاس بده</button>
-      <button class="btn" id="rollBtn" onclick="requestRoll()" disabled>تاس بنداز</button>
-      <button class="btn btn-exit" onclick="confirmExitGame()">🚪 خروج از بازی</button>
+    <!-- دکمه‌ها و وضعیت -->
+    <div class="controls" style="padding: 10px; background: #f7f0e6; display:flex; flex-direction:column; gap:8px;">
+      <div class="turn-info" id="turnInfo" style="color:#3d2b1f; font-weight:bold; text-align:center; font-size:15px;">نوبت: سفید</div>
+      <div class="message" id="message" style="color:#c0392b; text-align:center; font-size:13px; min-height:18px; margin:0;"></div>
+      <button class="btn btn-pass" id="passBtn" style="display:none; padding:10px; font-size:14px;">پاس بده</button>
+      <button class="btn" id="rollBtn" onclick="requestRoll()" disabled style="padding:12px; font-size:16px;">تاس بنداز</button>
+      <button class="btn btn-exit" onclick="confirmExitGame()" style="padding:10px; font-size:14px; background:#333;">🚪 خروج از بازی</button>
+    </div>
+
+    <!-- بازیکن پایین (شما) -->
+    <div class="player-bar">
+      <div class="player-info">
+        <div class="player-avatar" id="myAvatar" style="background:#d4b48c;">ش</div>
+        <div class="player-name" id="whiteNameDisplay">شما</div>
+      </div>
+      <div class="score" id="whiteScoreDisplay">⚪ <span id="whiteScore">۰</span></div>
     </div>
   </div>
 </div>
-
-<!-- ================== CHAT ================== -->
-<button class="chat-toggle-btn" id="chatToggle" onclick="toggleChat()">💬</button>
-<div class="chat-window" id="chatWindow">
-  <div class="chat-header">
-    <span>چت با حریف</span>
-    <button class="chat-close" onclick="toggleChat()">✖</button>
-  </div>
-  <div class="chat-messages" id="chatMessages"></div>
-  <div class="quick-emojis">
-    <button class="emoji-btn" onclick="sendEmoji('👍')">👍</button>
-    <button class="emoji-btn" onclick="sendEmoji('😂')">😂</button>
-    <button class="emoji-btn" onclick="sendEmoji('😡')">😡</button>
-    <button class="emoji-btn" onclick="sendEmoji('🎲')">🎲</button>
-    <button class="emoji-btn" onclick="sendEmoji('👏')">👏</button>
-    <button class="emoji-btn" onclick="sendEmoji('برد کردم!')">🏆</button>
-  </div>
-  <div class="chat-input-area">
-    <input type="text" class="chat-input" id="chatInput" placeholder="پیام..." onkeypress="handleChatEnter(event)">
-    <button class="chat-send" onclick="sendChat()">➤</button>
-  </div>
-</div>
-
-<!-- ================== OVERLAY ================== -->
-<div class="overlay" id="overlay">
-  <div class="overlay-content">
-    <div id="overlayIcon" style="font-size:56px;"></div>
-    <h2 id="overlayTitle"></h2>
-    <p id="overlayMessage"></p>
-        <button class="btn" id="overlayPrimaryBtn"></button>
-    <button class="btn btn-secondary" id="overlaySecondaryBtn" onclick="leaveRoom()">🏠 بازگشت به خانه</button>
-  </div>
-</div>
-
-<script>
-const socket = io();
 // ================== مدیریت صفحه لودینگ ==================
 window.addEventListener('load', () => {
   const loader = document.getElementById('loadingScreen');
@@ -1242,11 +1223,19 @@ function highlightLegalMoves() {
 }
 const DICE_POSITIONS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 function setDiceFace(el, value) {
-  const cells = el.querySelectorAll('.pip');
-  cells.forEach(c => c.classList.add('hidden'));
-  if (value && DICE_POSITIONS[value]) { for (const pos of DICE_POSITIONS[value]) cells[pos].classList.remove('hidden'); }
+    if (!value) { el.style.transform = 'rotateX(0) rotateY(0)'; return; }
+    const rotations = {
+        1: 'rotateX(0) rotateY(0)', 2: 'rotateX(0) rotateY(-90deg)',
+        3: 'rotateX(0) rotateY(180deg)', 4: 'rotateX(0) rotateY(90deg)',
+        5: 'rotateX(-90deg) rotateY(0)', 6: 'rotateX(90deg) rotateY(0)'
+    };
+    el.style.transform = rotations[value];
 }
-function updateDiceDisplay() { setDiceFace(document.getElementById('dice1'), diceValues[0] || null); setDiceFace(document.getElementById('dice2'), diceValues[1] || null); }
+
+function updateDiceDisplay() {
+    setDiceFace(document.getElementById('dice1'), diceValues[0] || null);
+    setDiceFace(document.getElementById('dice2'), diceValues[1] || null);
+}
 
 // ================== فشرده‌سازی مهره‌ها ==================
 function updatePointMargins(container) {
@@ -1750,31 +1739,23 @@ let diceAnimId = null;
 function stopDiceAnim() { if (diceAnimId) { clearInterval(diceAnimId); diceAnimId = null; } }
 function animateDiceThenSet(vals, cb) {
   stopDiceAnim();
-  const d1 = document.getElementById('dice1'), d2 = document.getElementById('dice2');
   const container = document.getElementById('diceCenter');
+  if (container) container.classList.add('show');
   
-  container.classList.add('show');
-  d1.classList.remove('rolling'); d2.classList.remove('rolling');
-  
-  // اجبار مرورگر به ری‌استارت انیمیشن
-  void d1.offsetWidth; void d2.offsetWidth; 
-  
-  d1.classList.add('rolling'); d2.classList.add('rolling');
-  playSound('dice');
+  const d1 = document.getElementById('dice1'), d2 = document.getElementById('dice2');
+  d1.style.transition = 'none'; d2.style.transition = 'none';
   
   let i = 0;
   diceAnimId = setInterval(() => {
     setDiceFace(d1, Math.floor(Math.random() * 6) + 1);
     setDiceFace(d2, Math.floor(Math.random() * 6) + 1);
     i++;
-    if (i >= 8) {
+    if (i >= 10) {
       stopDiceAnim(); 
-      d1.classList.remove('rolling'); d2.classList.remove('rolling');
+      d1.style.transition = 'transform 0.6s ease-out'; d2.style.transition = 'transform 0.6s ease-out';
       setDiceFace(d1, vals[0]); setDiceFace(d2, vals[1]);
       
-      // مخفی کردن تاس‌ها بعد از ۲.۵ ثانیه
-      setTimeout(() => { container.classList.remove('show'); }, 2500);
-      
+      setTimeout(() => { if (container) container.classList.remove('show'); }, 3000);
       if (cb) cb();
     }
   }, 60);
