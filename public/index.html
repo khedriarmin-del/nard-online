@@ -900,20 +900,29 @@ function handleImageUpload(event, category, key) {
 }
 function renderAdminPanel() {
   const list = document.getElementById('admin-list');
+  if (!list) return;
   list.innerHTML = '';
+  
   const data = SHOP_DATA[currentAdminTab];
+  if (!data) return;
+
   for (const [key, item] of Object.entries(data)) {
     const row = document.createElement('div');
     row.className = 'admin-row';
+    
+    const price = (item && item.price !== undefined && item.price !== null) ? item.price : 0;
+    const image = (item && item.image) ? item.image : '';
+    const name = (item && item.name) ? item.name : key;
+    
     row.innerHTML = `
-      <div class="admin-row-title">${item.name} (${key})</div>
+      <div class="admin-row-title">${name} (${key})</div>
       <label style="font-size:11px; color:#aaa;">قیمت (سکه):</label>
-    <input type="number" class="admin-input" id="price-${key}" value="${item.price || 0}">
+      <input type="number" class="admin-input" id="price-${key}" value="${price}">
       <div class="file-input-wrapper">
         <label>انتخاب عکس از سیستم:</label>
         <input type="file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, '${currentAdminTab}', '${key}')">
-        <input type="hidden" id="image-${key}" value="${item.image || ''}">
-        ${item.image ? '<div style="color:#4caf50; font-size:10px; margin-top:3px;">✅ عکس تنظیم شده است</div>' : ''}
+        <input type="hidden" id="image-${key}" value="${image}">
+        ${image ? '<div style="color:#4caf50; font-size:10px; margin-top:3px;">✅ عکس تنظیم شده است</div>' : ''}
       </div>
     `;
     list.appendChild(row);
