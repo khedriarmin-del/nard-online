@@ -1147,9 +1147,15 @@ socket.on('assignedColor', (color) => {
 });
 
 function updateMatchInfo() {
-  document.getElementById('whiteScore').textContent = toPersian(matchScore.white);
-  document.getElementById('blackScore').textContent = toPersian(matchScore.black);
-  document.getElementById('matchLabel').textContent = 'بازی ' + toPersian(matchTarget) + ' امتیازی';
+  const whiteEl = document.getElementById('whiteScore');
+  const blackEl = document.getElementById('blackScore');
+  
+  if (whiteEl) whiteEl.textContent = toPersian(matchScore.white);
+  if (blackEl) blackEl.textContent = toPersian(matchScore.black);
+  
+  // تگ matchLabel در طراحی جدید حذف شده، بنابراین این بخش رو کامنت کردیم تا ارور نده
+  // const labelEl = document.getElementById('matchLabel');
+  // if (labelEl) labelEl.textContent = 'بازی ' + toPersian(matchTarget) + ' امتیازی';
 }
 
 function triggerConfetti() {
